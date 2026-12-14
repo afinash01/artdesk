@@ -1,0 +1,65 @@
+{
+  "name": "artdesk",
+  "productName": "ArtDesk",
+  "version": "1.1.1",
+  "description": "ArtDesk — робочий стіл художника",
+  "main": "main.js",
+  "author": "ArtDesk",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "app.artdesk.desktop",
+    "productName": "ArtDesk",
+    "artifactName": "ArtDesk-Setup.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "ArtDesk",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "language": "1058",
+      "multiLanguageInstaller": false,
+      "runAfterFinish": true
+    },
+    "afterPack": "./afterPack.js",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "afinash01",
+        "repo": "artdesk",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/afinash01/artdesk.git"
+  }
+}

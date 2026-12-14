@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="artdesk-server" content="https://artdesk-ref.shahed-counter.workers.dev">
+<title>ArtDesk</title>
+<meta name="claude:search" content="Робочий стіл художника-ілюстратора для Windows: замовлення за етапами з дедлайнами й оплатами, замовники з Telegram, програми й папки для швидкого запуску, архів і портфоліо. Темна графітова тема, меню зліва, панелі справа. Схоже на CRM або робочий журнал фрилансера, встановлюється як програма.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161a22;--pan:#1b2029;--card:#212733;--line:#2a313e;--ink:#e8ecf3;--mut:#8b94a7;--blue:#4c9bff;--green:#3ecf8e;--red:#f0506e;--yel:#f5c046;--vio:#a98bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%}
+nav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:2px 8px 14px}
+.logo svg{width:26px;height:26px}
+.who{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:12px;width:100%;text-align:left}
+.who:hover{border-color:var(--mut)}
+.who .av{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#161a22;display:grid;place-items:center;font-weight:700;flex:none}
+.who small{display:block;color:var(--mut);font-size:12px}
+nav .it{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;color:var(--mut);font-size:15px;position:relative;text-align:left;width:100%}
+nav .it:hover{background:#1f2530;color:var(--ink)}
+nav .it.on{background:#232a36;color:var(--ink)}
+nav .it.on::after{content:"";position:absolute;right:-12px;top:6px;bottom:6px;width:3px;background:var(--blue);border-radius:2px}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+nav .it em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;color:var(--blue);background:#4c9bff22}
+nav .it em.r{color:var(--red);background:#f0506e22}
+.add{color:var(--mut);font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;width:100%;text-align:left}
+.add:hover{color:var(--ink);border-color:var(--mut)}
+.qa{display:grid;gap:6px;margin-top:auto;padding-top:14px}
+.qa button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;font-weight:600}
+.q1{background:var(--blue);color:#06142a}.q2{background:#3ecf8e1f;color:var(--green)}.q3{background:#f5c0461f;color:var(--yel)}
+.main{display:flex;flex-direction:column;min-height:0;position:relative;overflow:clip}
+header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:64px}
+header h1{font-size:22px;margin:0;font-weight:600;white-space:nowrap}
+header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+header .pill,header .claude{white-space:nowrap;flex:none}
+@media(min-width:821px){header{flex-wrap:nowrap}}
+.sub{color:var(--mut);font-size:13px}
+.sp{flex:1}
+.search{position:relative}
+.search input{border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 12px 8px 34px;color:var(--ink);width:210px;font:inherit}
+.search .ic{position:absolute;left:10px;top:9px;color:var(--mut)}
+.sres{position:absolute;top:42px;right:0;width:360px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #000a;padding:6px;z-index:8;max-height:420px;overflow:auto}
+.sres button{display:flex;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:6px;align-items:center}
+.sres button:hover{background:var(--line)}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500}
+.pill i{width:8px;height:8px;border-radius:50%}
+.pill.bad{color:var(--red);border-color:#f0506e55;background:#f0506e12}.pill.bad i{background:var(--red)}
+.pill.good{color:var(--green);border-color:#3ecf8e55;background:#3ecf8e12}.pill.good i{background:var(--green)}
+.claude{background:#a98bff22;color:var(--vio);border-radius:9px;padding:8px 14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.view{flex:1;overflow:auto;padding:20px 24px 96px}
+.view[hidden]{display:none}
+h2{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 button{color:var(--blue);font-size:13px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.g{display:grid;gap:16px;align-content:start}
+.g-start{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.hello{display:flex;gap:20px;align-items:center;background:linear-gradient(110deg,#1f2a3d,#212733 60%);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;flex-wrap:wrap}
+.hello h3{margin:0;font-size:26px;font-weight:600;line-height:1.15}
+.hello p{margin:4px 0 0;color:var(--mut)}
+.hello .st{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.hello .st b{display:block;font-size:22px;font-weight:600}
+.hello .st span{font-size:12px;color:var(--mut)}
+.dl{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px;border-radius:10px;width:100%;text-align:left}
+.dl:hover{background:#2a313e66}
+.dl>i{width:10px;height:10px;border-radius:50%}
+.n{font-weight:600}
+.m{color:var(--mut);font-size:12px;margin-top:2px}
+.due{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tg{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-right:6px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.app-b{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;border-radius:10px;background:var(--pan);border:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow-wrap:anywhere}
+.app-b:hover{border-color:var(--blue);color:var(--ink)}
+.badge{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.fold{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;width:100%;text-align:left}
+.fold:hover{background:#2a313e66}
+.fold small{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}
+.fold .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{text-decoration:none;padding:9px 14px;border-radius:9px;font-weight:600;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.b-blue{background:var(--blue);color:#06142a}.b-line{border:1px solid var(--line)}.b-line:hover{border-color:var(--mut)}
+.b-green{background:var(--green);color:#06221a}.b-vio{background:var(--vio);color:#160d33}.b-red{background:#f0506e22;color:var(--red)}
+.sm{padding:5px 10px;font-size:13px;border-radius:7px}
+.x-del{color:var(--mut);width:28px;height:28px;border-radius:6px;flex:none}
+.x-del:hover{color:var(--red);background:#f0506e1a}
+.empty{color:var(--mut);font-size:13px;padding:14px 8px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.empty button{color:var(--blue);font-weight:600}
+.warn{border-color:#f0506e55;background:#f0506e0d}
+.warn .t{color:var(--red);font-weight:600}
+.okc{border-color:#3ecf8e55;background:#3ecf8e0d}
+.kb{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:380px}
+.col.dragover{border-color:var(--blue)}
+.col h4{margin:2px 4px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.col h4 i{width:8px;height:8px;border-radius:50%}
+.col h4 span{color:var(--mut);font-weight:500;margin-left:auto}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;width:100%;text-align:left;display:block}
+.oc:hover{border-color:#4c9bff88}
+.oc .n{font-size:13.5px;line-height:1.3}
+.oc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;gap:6px}
+.pay{height:4px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.pay i{display:block;height:100%;background:var(--green)}
+.filt{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filt button:not(.btn){border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut)}
+.filt button.on:not(.btn){background:#4c9bff22;border-color:#4c9bff66;color:var(--blue)}
+.row{display:grid;gap:14px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+button.row:hover{background:#2a313e44}
+.r-cl{grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 80px 100px}
+.r-pay{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 100px 100px 100px}
+.av2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#161a22}
+.mut{color:var(--mut);font-size:12px}
+.tgm{color:var(--blue);font-weight:500}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.money b{display:block;font-size:26px;font-weight:600;margin-top:4px}
+.tree .fl{font-size:13px;padding:5px 8px;padding-left:calc(8px + var(--d,0)*18px);color:var(--yel);font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;width:100%}
+.wk:hover{border-color:#4c9bff88}
+.wk>button{padding:0;display:block;width:100%}
+.th{aspect-ratio:4/3;background:linear-gradient(135deg,#1d2433,#2a313e);display:grid;place-items:center;color:var(--mut);font-size:12px;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.wk .b{padding:10px 12px}
+.wk .m{display:flex;justify-content:space-between;gap:8px}
+.star{color:var(--yel)}
+.arch h3{font-size:14px;margin:18px 0 8px}
+.scrim{position:absolute;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--pan);border-left:1px solid var(--line);box-shadow:-24px 0 48px #0007;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s ease;z-index:4}
+aside.on{transform:none}
+#picker{z-index:6;width:min(520px,100%)}
+.ah{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
+.ah .x{margin-left:auto;color:var(--mut);width:36px;height:36px;border-radius:8px;flex:none}
+.ah .x:hover{background:var(--line)}
+.tabs{display:flex;gap:20px;padding:0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{padding:11px 0;color:var(--mut);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.ab{padding:12px 18px 20px;overflow:auto;flex:1}
+.lbl{font-size:12px;color:var(--mut);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.lbl button{margin-left:auto;color:var(--blue);font-size:12px;font-weight:600}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.in{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);font:inherit;font-size:15px;width:100%}
+textarea.in{min-height:70px;resize:vertical}
+select.in{appearance:auto}
+.stage{display:flex;gap:5px;flex-wrap:wrap}
+.stage button{flex:1;text-align:center;font-size:12px;padding:8px 4px;border-radius:6px;background:var(--bg);color:var(--mut);min-width:60px}
+.stage button.d{background:#4c9bff22;color:var(--blue)}
+.stage button.c{background:var(--blue);color:#06142a;font-weight:600}
+.af{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.af .left{margin-right:auto}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.li .t{flex:1;overflow:hidden}
+.li .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ext{font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;background:var(--line);color:var(--mut);min-width:38px;text-align:center;flex:none}
+.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.step b{color:var(--vio)}
+.ok{color:var(--green)}
+.note{background:#f5c0461a;color:var(--yel);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:12px}
+.banner{display:flex;gap:14px;align-items:center;padding:12px 24px;background:#4c9bff14;border-bottom:1px solid #4c9bff44;flex-wrap:wrap}
+.banner[hidden]{display:none}
+.banner p{margin:0;flex:1;min-width:220px;font-size:13px}
+.pk{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:7px;width:100%;text-align:left}
+.pk:hover{background:var(--line)}
+.crumbs{font-size:12px;color:var(--mut);overflow-wrap:anywhere;margin:6px 0}
+.chk{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.ed{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.ed input[type=color]{width:38px;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:3px;flex:none}
+.toast{position:absolute;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px #0008;transition:transform .25s;font-weight:500;z-index:9;max-width:90%}
+.toast.on{transform:translate(-50%,0)}
+.micb{position:absolute;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--blue);color:#06142a;display:grid;place-items:center;box-shadow:0 10px 30px #0009;z-index:3}
+.micb.on{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #f0506e33}}
+.vc{position:absolute;right:18px;bottom:84px;width:min(380px,calc(100% - 36px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 14px 40px #000a;z-index:3}
+.vc[hidden]{display:none}.vch{display:flex;align-items:center;margin-bottom:8px}
+.langt{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.langt button{padding:6px 9px;font-size:12px;font-weight:700;color:var(--mut)}.langt button.on{background:var(--blue);color:#06142a}
+@media(max-width:1100px){.g-start{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}nav{display:none}.money{grid-template-columns:1fr}.r-cl{grid-template-columns:40px minmax(0,1fr) 90px}.r-cl .h,.r-pay .h{display:none}.r-pay{grid-template-columns:minmax(0,1fr) 90px 90px}.search input{width:160px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+<nav>
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-5 9-10s5-6 7-6" stroke="#4c9bff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="6" cy="6" r="3" fill="#f5c046"/></svg>ArtDesk</div>
+ <button class="who" data-act="settings"><div class="av"><svg class="ic" viewBox="0 0 24 24" style="stroke:#161a22"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div><div>Налаштування<small>збереження, дані</small></div></button>
+ <div id="menu"></div>
+ <button class="add" data-act="menuEdit">+ Додати або прибрати розділ</button>
+ <div class="qa">
+  <button class="q1" data-act="addFolder"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10v6M9 13h6"/><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Додати папку</button>
+  <button class="q2" data-act="addApp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Додати програму</button>
+  <button class="q3" data-act="sketch"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Швидкий ескіз</button>
+ </div>
+</nav>
+<div class="main">
+ <div class="banner" id="banner" hidden></div>
+ <header>
+  <h1 id="ttl">Старт</h1><span class="sub" id="sub"></span>
+  <div class="sp"></div>
+  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Пошук: програма, папка, замовлення" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
+  <button class="pill bad" id="savePill" data-act="saveInfo"><i></i>Не збережено</button>
+  <button class="pill" data-act="share" style="color:var(--blue);border-color:#4c9bff55"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Поділитися</button>
+  <button class="claude" data-act="claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Claude, упорядкуй</button>
+  <div class="langt" id="langT"><button data-lang="uk" class="on">UA</button><button data-lang="en">EN</button></div>
+ </header>
+
+ <section class="view" id="v-start">
+  <div class="hello">
+   <div><h3 id="hi"></h3><p id="hiSub"></p></div>
+   <div class="st" id="hiStats"></div>
+  </div>
+  <div class="g g-start">
+   <div class="g">
+    <div class="card"><h2>Швидкий запуск<span class="sp"></span><button data-go="apps">Усі програми →</button></h2><div class="apps" id="pinApps"></div></div>
+    <div class="card"><h2>Для себе: нове<span class="sp"></span><button data-go="mine">Усі →</button></h2><div class="gal" id="mineStart" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px"></div></div>
+    <div class="card"><h2>Останні файли</h2><div id="cont"></div></div>
+   </div>
+   <div class="g">
+    <div class="card"><h2>Проєкти й папки<span class="sp"></span><button data-go="files">Усі →</button></h2><div id="pinFolds"></div></div>
+    <div class="card" id="orgCard"></div>
+    <div id="ordLine"></div>
+   </div>
+  </div>
+  <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn b-green" data-act="endDay">✓ Завершити роботу і зберегти все</button></div>
+ </section>
+
+ <section class="view" id="v-orders" hidden>
+  <div class="filt" id="types"></div>
+  <div class="kb" id="kb"></div>
+  <p class="mut">Натисни на картку, щоб відкрити замовлення. Картку можна перетягнути в інший етап.</p>
+ </section>
+
+ <section class="view" id="v-clients" hidden>
+  <div class="filt"><span class="sp"></span><button class="btn b-blue" data-act="newClient">+ Новий замовник</button></div>
+  <div class="card" style="padding:4px 12px" id="clList"></div>
+ </section>
+
+ <section class="view" id="v-files" hidden>
+  <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+   <div class="card"><h2>Мої папки<span class="sp"></span><button data-act="addFolder">+ Додати папку</button></h2><div id="foldList"></div>
+    <p class="mut">ArtDesk лише показує папки там, де вони лежать. Нічого не переносить і не перейменовує.</p></div>
+   <div class="card tree"><h2>Структура ArtDesk (шаблон)<span class="sp"></span><button data-act="mkTree">Створити ці папки…</button></h2><div id="tree"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-apps" hidden>
+  <div class="filt"><span class="mut" style="font-size:13px">Познач зірочкою те, що потрібно щодня: воно з'явиться на «Старті».</span><span class="sp"></span><button class="btn b-line" data-act="editGroups">Групи…</button><button class="btn b-line" data-act="scanApps">Знайти програми на комп'ютері</button><button class="btn b-blue" data-act="addApp">+ Додати програму</button></div>
+  <div class="g" id="appGroups" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
+ </section>
+
+ <section class="view" id="v-money" hidden>
+  <div class="filt"><span class="sp"></span><button class="btn b-green" data-act="newPay">+ Записати оплату</button></div>
+  <div class="money" id="moneyTop"></div>
+  <div class="card" style="padding:4px 12px" id="payList"></div>
+ </section>
+
+ <section class="view arch" id="v-archive" hidden><div id="archList"></div></section>
+
+ <section class="view" id="v-mine" hidden>
+  <div class="filt" id="mineBar"></div>
+  <div class="gal" id="mineList"></div>
+ </section>
+
+ <section class="view" id="v-wish" hidden>
+  <div class="card" style="margin-bottom:16px"><div class="filt" id="wKinds" style="margin-bottom:10px"></div><div class="ed"><input class="in" id="wText" placeholder="Коротко: що хочеш бачити, що не так, що змінити"><button class="btn b-blue" data-act="wishAdd">Додати</button></div></div>
+  <div class="filt"><span class="mut" style="font-size:13px" id="wCount"></span><span class="sp"></span><button class="btn b-line" data-act="wishCopy">Скопіювати всі</button></div>
+  <div class="card" style="padding:4px 12px" id="wList"></div>
+ </section>
+
+ <section class="view" id="v-portfolio" hidden>
+  <div class="card" style="margin-bottom:16px"><b>Найкраще для сайту</b><div class="mut" style="font-size:13px">Познач зірочкою здану роботу в архіві, і вона з'явиться тут. Картинка береться з першого файлу-зображення, прив'язаного до замовлення.</div></div>
+  <div class="gal" id="pfList"></div>
+ </section>
+
+ <section class="view" id="v-custom" hidden>
+  <div class="card"><h2 id="cTitle"></h2><div id="cBody"></div></div>
+ </section>
+
+ <div class="scrim" id="scrim"></div>
+ <aside id="panel"><div class="ah"><span id="pT"></span><button class="x" data-x aria-label="Закрити">✕</button></div><div class="tabs" id="pTabs"></div><div class="ab" id="pB"></div><div class="af" id="pF"></div></aside>
+ <aside id="picker"><div class="ah"><span id="kT">Вибрати на комп'ютері</span><button class="x" data-kx aria-label="Закрити">✕</button></div><div class="ab" id="kB"></div><div class="af" id="kF"></div></aside>
+ <div class="toast" id="toast"></div>
+ <div class="vc" id="vc" hidden><div class="vch"><b data-i18n>Команда</b><span class="sp"></span><button class="x-del" data-act="vcClose" aria-label="Закрити">✕</button></div><div class="ed"><input class="in" id="vcIn" placeholder="фото, telegram, відкрий krita…"><button class="btn b-blue" data-act="vcRun">OK</button></div><div class="mut" id="vcLive" style="min-height:18px;margin-top:6px"></div><div class="mut" id="vcHelp" style="font-size:12px"></div></div>
+ <button class="micb" id="micb" data-act="mic" title="Голосова команда"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</div>
+</div>
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const parseD=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dd=s=>{const d=parseD(s);return d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}`:''};
+const daysTo=s=>{const d=parseD(s);if(!d)return null;const t=parseD(today());return Math.round((d-t)/864e5)};
+const uah=n=>Math.round(+n||0).toLocaleString('uk-UA').replace(/[\u00a0\u202f,]/g,' ')+' ₴';
+const MONTHS=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+const MONTHS_G=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const DAYS=['Неділя','Понеділок','Вівторок','Середа','Четвер','П\'ятниця','Субота'];
+const FOLDER_IC='<svg class="ic" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+
+/* ---------- data ---------- */
+const DEF=()=>({v:1,savedAt:null,
+ stages:[{id:"idea",name:"Ідея",color:"#a98bff"},{id:"sketch",name:"Ескіз",color:"#f5c046"},{id:"work",name:"Робота",color:"#4c9bff"},{id:"fix",name:"Правки",color:"#f0506e"},{id:"done",name:"Здано",color:"#3ecf8e",done:true}],
+ types:["Маскот","Логотип","Комікс","Обкладинка","Брендинг","Стікери","Анімація","Візитка","Інше"],
+ hows:["Передоплата 50%","Повна передоплата","Частинами","Після здачі","Після ескізу 50%"],
+ groups:[{id:"draw",name:"Малювання",color:"#a98bff"},{id:"design",name:"Дизайн",color:"#f5c046"},{id:"anim",name:"Анімація і відео",color:"#f0506e"},{id:"chat",name:"Спілкування",color:"#4c9bff"},{id:"web",name:"Інтернет",color:"#9fd0ff"},{id:"games",name:"Ігри",color:"#3ecf8e"},{id:"util",name:"Утиліти",color:"#8b94a7"}],
+ menu:[{id:"start",on:true},{id:"mine",on:true},{id:"files",on:true},{id:"apps",on:true},{id:"orders",on:true},{id:"clients",on:true},{id:"money",on:true},{id:"archive",on:true},{id:"portfolio",on:true},{id:"wish",on:true}],
+ sections:[],recent:[],templates:[],ref:{url:'',counter:true},shot:{path:'',effect:'frame'},wishes:[],mine:{path:"",arch:[],pf:[]},clients:[],orders:[],payments:[],apps:[],folders:[],days:[],last:null,sketchApp:null,
+ tree:"Для себе\nЗамовлення\n  2026-12 · Назва замовлення · Замовник\n    1 Ідея і референси\n    2 Ескізи\n    3 Робота\n    4 Версії\n    5 Відео процесу\n    6 Здано замовнику\nАрхів\nПортфоліо\n  Для сайту\nОсобисте\n  Персонажі\n  Комікси\nНавчання\nРесурси\n  Шрифти\n  Пензлі\n  Референси\nРозібрати (без замовлення)\nРезервні копії"});
+let S=DEF();
+const BUILTIN={start:["Старт",""],mine:["Для себе","малюнки не на замовлення"],wish:["Побажання","що додати чи змінити в ArtDesk"],orders:["Замовлення","за етапами"],clients:["Замовники","усі контакти"],files:["Файли","папки й структура"],apps:["Програми","усе для запуску по групах"],money:["Оплати","картка, гривні"],archive:["Архів","усе здане"],portfolio:["Портфоліо","добірка для сайту"]};
+const SUGGEST=[["Навчання","домашні завдання, дедлайни курсу"],["Персонажі","моделі, кольори, пози"],["Референси","картинки-натхнення"],["Шрифти","папка зі шрифтами"]];
+const IC={start:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>',wish:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',mine:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 6l3 3"/>',orders:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',clients:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 0 0 0-6M22 21c0-3-2-5-4-5.5"/>',files:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',money:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',portfolio:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',custom:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>'};
+
+const stage=id=>S.stages.find(s=>s.id==id)||S.stages[0];
+const doneStage=()=>S.stages.find(s=>s.done)||S.stages[S.stages.length-1];
+const isDone=o=>stage(o.stage).done;
+const client=id=>S.clients.find(c=>c.id==id);
+const paidOf=o=>S.payments.filter(p=>p.orderId==o.id).reduce((s,p)=>s+(+p.amount||0),0);
+const oweOf=o=>Math.max(0,(+o.price||0)-paidOf(o));
+
+/* ---------- desktop + storage ---------- */
+let D=null,FS=false,HOME='',DATA_DIR='',saveTimer=null,saveState='local';
+const LS='artdesk-v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const merge=o=>{const d=DEF();const r={...d,...o};for(const k of Object.keys(d))if(r[k]==null)r[k]=d[k];if(!r.menu.find(m=>m.id=='wish'))r.menu.push({id:'wish',on:true});if(!r.menu.find(m=>m.id=='mine'))r.menu.splice(1,0,{id:'mine',on:true});r.mine={path:'',arch:[],pf:[],...(r.mine||{})};if(!r.hows.includes('Повна передоплата'))r.hows.splice(1,0,'Повна передоплата');return r};
+const join=(...p)=>p.join(HOME.includes('\\')?'\\':'/').replace(/[\\/]+/g,HOME.includes('\\')?'\\':'/');
+const dataFile=()=>join(DATA_DIR,'artdesk-data.json');
+const markDirty=()=>{S.savedAt=new Date().toISOString();lsSet();clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,600);pill()};
+const saveNow=async()=>{lsSet();if(!FS){saveState='local';pill();return false}
+ try{await D.fs.mkdir(DATA_DIR,{recursive:true});await D.fs.writeFile(dataFile()+'.tmp',JSON.stringify(S,null,1),'utf8');await D.fs.rename(dataFile()+'.tmp',dataFile());saveState='file';pill();return true}
+ catch(e){saveState='err';pill();toast('Не вдалося зберегти: '+e.message);return false}};
+const backupNow=async()=>{if(!FS)return false;const d=join(DATA_DIR,'копії');try{await D.fs.mkdir(d,{recursive:true});await D.fs.writeFile(join(d,'artdesk-'+today()+'.json'),JSON.stringify(S),'utf8');S.lastBackup=new Date().toISOString();return true}catch(e){toast('Копію не зроблено: '+e.message);return false}};
+const pill=()=>{const p=$('savePill');const t=S.savedAt?new Date(S.savedAt):null;const hm=t?`${pad(t.getHours())}:${pad(t.getMinutes())}`:'';
+ if(saveState=='file'){p.className='pill good';p.innerHTML=`<i></i>Збережено ${hm}`}
+ else if(saveState=='err'){p.className='pill bad';p.innerHTML='<i></i>Помилка збереження'}
+ else{p.className='pill bad';p.innerHTML='<i></i>Лише в цьому вікні'}};
+
+const drawIcon=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#161a22';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();x.strokeStyle='#4c9bff';x.lineWidth=30;x.lineCap='round';x.beginPath();x.moveTo(52,206);x.bezierCurveTo(110,196,130,150,160,100);x.bezierCurveTo(182,62,200,52,212,50);x.stroke();x.fillStyle='#f5c046';x.beginPath();x.arc(72,72,32,0,7);x.fill();return c.toDataURL('image/png')};
+
+const banner=(html)=>{const b=$('banner');if(!html){b.hidden=true;b.innerHTML='';return}b.innerHTML=html;b.hidden=false};
+const enableFS=async()=>{try{HOME=await D.os.homedir();DATA_DIR=join(HOME,'ArtDesk');FS=true;banner('');
+  let fileData=null;try{if(await D.fs.exists(dataFile()))fileData=JSON.parse(await D.fs.readFile(dataFile(),'utf8'))}catch(e){toast('Файл даних пошкоджено, беру останню копію з вікна')}
+  const ls=lsGet();
+  if(fileData&&(!ls||!ls.savedAt||(fileData.savedAt||'')>=(ls.savedAt||'')))S=merge(fileData);else if(ls)S=merge(ls);
+  refInit();if(S.lang=='en')setTimeout(()=>setLang('en'),0);if(!S.mine.path){for(const c of [join(HOME,'OneDrive','Робочий стіл'),join(HOME,'OneDrive','Desktop'),join(HOME,'Desktop')]){try{if(await D.fs.exists(c)){S.mine.path=c;break}}catch(e){}}}saveState='file';await saveNow();renderAll();}catch(e){FS=false;banner(`<p>Не вдалося відкрити доступ до файлів: ${esc(e.message)}</p>`)}};
+const askFS=()=>banner(`<p><b>Дозволь ArtDesk відкривати твої папки, файли й програми.</b> Він нічого не переносить і не видаляє без твоєї кнопки. Дані зберігаються в папці ArtDesk у твоїй домашній папці.</p><button class="btn b-blue" data-act="grantFS">Дозволити</button>`);
+const ACT={};
+ACT.grantFS=async()=>{try{const r=await D.permissions.request(['full-access']);if(r['full-access']=='granted')enableFS();else if(r['full-access']=='denied')banner(`<p>Доступ до файлів вимкнено. Без нього ArtDesk не відкриватиме програми й папки.</p><button class="btn b-line" data-act="managePerm">Увімкнути</button>`);else banner('<p>Claude не дає цій програмі доступ до файлів на цьому акаунті. Замовлення, замовники й оплати працюють, але зберігаються лише в цьому вікні.</p>')}catch(e){toast(e.message)}};
+ACT.managePerm=()=>D.permissions.manage().then(()=>D.permissions.state('full-access')).then(s=>{if(s=='granted')enableFS()}).catch(e=>toast(e.message));
+ACT.install=b=>{const open=b.dataset.mode=='open';D.install[open?'open':'request']().then(r=>{if(r=='installed')toast('Встановлюється. Потім відкрий ArtDesk зі списку програм.')}).catch(e=>toast(e.message))};
+const needFS=()=>{if(FS)return true;toast(D?.fs?'Спершу натисни «Дозволити» вгорі':'Це працює лише у встановленій програмі ArtDesk');return false};
+
+/* open things on disk */
+const extOf=p=>{const m=/\.([^.\\/]+)$/.exec(p||'');return m?m[1].toLowerCase():''};
+const baseName=p=>String(p||'').split(/[\\/]/).filter(Boolean).pop()||p;
+const isImg=p=>['png','jpg','jpeg','webp','gif'].includes(extOf(p));
+const openPath=async(p,label)=>{if(!needFS())return;try{const e=extOf(p);
+  if(['exe','lnk','url','bat','cmd','appref-ms'].includes(e)){const r=await D.childProcess.exec(`start "" "${p}"`,{timeout:15000});if(r.code)throw new Error(r.stderr||'не запустилося')}
+  else await D.shell.openPath(p);
+  if(!['exe','lnk','url','bat','cmd','appref-ms'].includes(e)){S.recent=[{path:p,label:label||baseName(p),at:new Date().toISOString()},...(S.recent||[]).filter(r=>r.path!=p)].slice(0,12);markDirty();drawStart()}
+ }catch(e){toast(e.message.startsWith('ENOENT')?'Не знайдено: '+baseName(p)+'. Мабуть, його перенесли.':'Не відкрилося: '+e.message)}};
+const showIn=p=>{if(needFS())D.shell.showItemInFolder(p).catch(e=>toast(e.message))};
+
+/* ---------- menu & routing ---------- */
+let cur='start';
+const menuItems=()=>S.menu.filter(m=>m.on).map(m=>{if(BUILTIN[m.id])return{id:m.id,name:BUILTIN[m.id][0]};const s=S.sections.find(x=>x.id==m.id);return s?{id:s.id,name:s.name}:null}).filter(Boolean);
+const drawMenu=()=>{const act=S.orders.filter(o=>!isDone(o)).length,late=S.orders.filter(o=>!isDone(o)&&daysTo(o.due)!=null&&daysTo(o.due)<0).length;
+ $('menu').innerHTML=menuItems().map(m=>{let em='';if(m.id=='orders'&&act)em=`<em class="${late?'r':''}">${act}</em>`;return `<button class="it${m.id==cur?' on':''}" data-go="${m.id}"><svg class="ic" viewBox="0 0 24 24">${IC[m.id]||IC.custom}</svg>${esc(m.name)}${em}</button>`}).join('')};
+const go=v=>{if(!BUILTIN[v]&&!S.sections.find(s=>s.id==v))v='start';cur=v;document.querySelectorAll('.view').forEach(s=>s.hidden=true);
+ const b=BUILTIN[v];($('v-'+(b?v:'custom'))).hidden=false;
+ if(b){$('ttl').textContent=b[0];$('sub').textContent=b[1]}else{const s=S.sections.find(x=>x.id==v);$('ttl').textContent=s.name;$('sub').textContent=s.desc||''}
+ drawMenu();drawView();if(/^[a-z0-9-]+$/i.test(v)&&location.hash.slice(1)!=v)history.replaceState(null,'','#'+v)};
+const drawView=()=>({start:drawStart,orders:drawKb,clients:drawClients,files:drawFiles,mine:drawMine,wish:drawWish,apps:drawApps,money:drawMoney,archive:drawArchive,portfolio:drawPortfolio}[cur]||drawCustom)();
+const renderAll=()=>{drawMenu();drawView();pill()};
+
+/* ---------- start ---------- */
+const dueTag=o=>{if(isDone(o))return `<span class="due" style="color:var(--green);background:#3ecf8e1f">здано${o.doneAt?' '+dd(o.doneAt):''}</span>`;const n=daysTo(o.due);if(n==null)return '<span class="due" style="color:var(--mut);background:var(--line)">без дати</span>';
+ if(n<0)return `<span class="due" style="color:var(--red);background:#f0506e22">прострочено ${-n} дн.</span>`;
+ if(n<=1)return `<span class="due" style="color:var(--red);background:#f0506e22">${n==0?'сьогодні':'завтра'}</span>`;
+ return `<span class="due" style="color:${n<=7?'var(--yel)':'var(--mut)'};background:${n<=7?'#f5c0461f':'var(--line)'}">до ${dd(o.due)}</span>`};
+const stTag=id=>{const s=stage(id);return `<span class="tg" style="color:${esc(s.color)};background:${esc(s.color)}22">${esc(s.name)}</span>`};
+const badge=(a,c)=>`<span class="badge" style="background:${esc(c)}26;color:${esc(c)}">${esc(initials(a.name))}</span>`;
+const initials=n=>{const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).replace(/^./,c=>c.toUpperCase())||'?'};
+const grpColor=id=>(S.groups.find(g=>g.id==id)||{color:'#8b94a7'}).color;
+const drawStart=()=>{const d=new Date();const h=d.getHours();
+ $('hi').textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_G[d.getMonth()]}`;
+ const lastDay=S.days[S.days.length-1];
+ $('hiSub').textContent=lastDay?.tomorrow?`Наступний крок, записаний минулого разу: «${lastDay.tomorrow}».`:'Програми, проєкти й файли в одному місці.';
+ $('hiStats').innerHTML=`<div><b style="color:var(--vio)">${S.apps.length}</b><span>програм</span></div><div><b style="color:var(--yel)">${S.folders.length}</b><span>папок і проєктів</span></div><div><b style="color:${FS?'var(--green)':'var(--red)'}">${FS?'✓':'!'}</b><span>${FS?'усе збережено':'не збережено на диск'}</span></div>`;
+ const R=(S.recent||[]).slice(0,6);
+ $('cont').innerHTML=R.length?R.map(l=>`<div class="li"><span class="ext">${esc(extOf(l.path).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(l.label)}</div><div class="mut">${esc(dd(l.at.slice(0,10)))} о ${new Date(l.at).toTimeString().slice(0,5)}</div></div><button class="btn b-blue sm" data-path="${esc(l.path)}">Відкрити</button><button class="x-del" title="Показати в папці" data-showin="${esc(l.path)}">↗</button></div>`).join(''):'<div class="empty">Тут з\'являться файли, які ти відкриваєш через ArtDesk.</div>';
+ const pa=S.apps.filter(a=>a.pin);$('pinApps').innerHTML=pa.length?pa.map(a=>`<button class="app-b" data-app="${a.id}">${badge(a,grpColor(a.group))}${esc(a.name)}</button>`).join(''):`<div class="empty" style="grid-column:1/-1">${S.apps.length?'Познач потрібні щодня програми зірочкою. <button data-go="apps">Програми</button>':'Тут будуть твої програми. <button data-act="scanApps">Знайти на комп\'ютері</button>'}</div>`;
+ const pf=S.folders.filter(f=>f.pin);$('pinFolds').innerHTML=pf.length?pf.map(f=>`<button class="fold" data-folder="${f.id}">${FOLDER_IC.replace('class="ic"',`class="ic" style="color:${esc(f.color||'#4c9bff')}"`)}<span class="t">${esc(f.name)}</span></button>`).join(''):`<div class="empty">Додай папки своїх проєктів. <button data-act="addFolder">+ Додати папку</button></div>`;
+ drawMineStart();const loose=S.folders.length+S.apps.length;
+ $('orgCard').innerHTML=`<h2><span style="color:var(--vio)">✦</span> Упорядкування</h2><div class="mut" style="font-size:13px;margin-bottom:12px">${loose?`Програм в ArtDesk: ${S.apps.length}, папок: ${S.folders.length}. Файли й ярлики лишаються на своїх місцях.`:'ArtDesk ще порожній. Почни з пошуку програм і додай папки проєктів. На комп\'ютері нічого не переміститься.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-line sm" data-act="scanAppsGo">Знайти програми</button><button class="btn b-line sm" data-act="addFolder">+ Папка</button><button class="btn b-vio sm" data-act="claude">Claude, упорядкуй</button></div>`;
+ const open=S.orders.filter(o=>!isDone(o));const nx=open.filter(o=>o.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
+ $('ordLine').innerHTML=open.length?`<button class="fold card" style="padding:12px 16px" data-go="orders"><svg class="ic" viewBox="0 0 24 24">${IC.orders}</svg><span class="t">Замовлення в роботі: ${open.length}</span>${nx?dueTag(nx):'<small>→</small>'}</button>`:''};
+
+/* ---------- orders ---------- */
+let tf='Усі',curOrder=null,dragId=null;
+const drawKb=()=>{const used=[...new Set(S.orders.map(o=>o.type).filter(Boolean))];const T=['Усі',...S.types.filter(t=>used.includes(t)),...used.filter(t=>!S.types.includes(t))];if(!T.includes(tf))tf='Усі';
+ $('types').innerHTML=T.map(t=>`<button class="${t==tf?'on':''}" data-type="${esc(t)}">${esc(t)}</button>`).join('')+`<span class="sp"></span><button class="btn b-line" data-act="editStages" style="border-radius:9px">Етапи й типи…</button><button class="btn b-line" data-act="tplList" style="border-radius:9px">Шаблони</button><button class="btn b-blue" data-act="newOrder" style="border-radius:9px;color:#06142a">+ Замовлення</button>`;
+ $('kb').style.setProperty('--cols',S.stages.length);
+ $('kb').innerHTML=S.stages.map(s=>{let L=S.orders.filter(o=>stage(o.stage).id==s.id&&(tf=='Усі'||o.type==tf));if(s.done)L=L.sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')).slice(0,8);else L=L.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  return `<div class="col" data-stage="${esc(s.id)}"><h4><i style="background:${esc(s.color)}"></i>${esc(s.name)}<span>${L.length}</span></h4>${L.map(o=>{const p=+o.price||0,pd=paidOf(o);return `<button class="oc" draggable="true" data-order="${o.id}"><div class="n">${esc(o.name)}</div><div class="m">${esc(client(o.clientId)?.name||'без замовника')}${o.type?' · '+esc(o.type):''}</div><div class="ft">${dueTag(o)}<b style="color:${p&&pd>=p?'var(--green)':'var(--ink)'}">${p?uah(p):''}</b></div>${p?`<div class="pay"><i style="width:${Math.min(100,Math.round(pd/p*100))}%"></i></div>`:''}</button>`}).join('')}${s.done&&S.orders.filter(o=>isDone(o)).length>8?'<button class="mut" data-go="archive">Решта в архіві →</button>':''}</div>`}).join('')};
+const opt=(arr,v,ph)=>(ph?`<option value="">${esc(ph)}</option>`:'')+arr.map(a=>{const[val,lab]=Array.isArray(a)?a:[a,a];return `<option value="${esc(val)}"${val==v?' selected':''}>${esc(lab)}</option>`}).join('');
+const pickSel=(id,arr,v,ph)=>{const L=[...arr];if(v&&!L.includes(v))L.push(v);return `<select class="in" id="${id}" data-own>${opt(L,v,ph)}<option value="__new">+ Свій варіант…</option></select>`};
+const linksHtml=(links,owner)=>(links||[]).length?links.map((l,i)=>`<div class="li"><span class="ext">${esc(extOf(l.path).toUpperCase()||'ПАПКА')}</span><div class="t"><div>${esc(l.label||baseName(l.path))}</div><div class="mut">${esc(l.path)}</div></div><button class="btn b-line sm" data-path="${esc(l.path)}">Відкрити</button><button class="x-del" title="Прибрати зі списку (файл лишиться на місці)" data-unlink="${owner}:${i}">✕</button></div>`).join(''):'<div class="mut">Поки нічого. Додай файли чи папку замовлення: вони лишаться там, де лежать.</div>';
+const orderPanel=(id,tab=0,tpl=null)=>{const isNew=!id;const o=isNew?{id:uid(),name:'',clientId:'',type:'',app:'',stage:S.stages[0].id,due:'',price:'',how:S.hows[0]||'',note:'',links:[],star:false,created:today(),...(tpl?{name:tpl.oname||'',clientId:tpl.clientId||'',type:tpl.type||'',app:tpl.app||'',price:tpl.price||'',how:tpl.how||S.hows[0]||'',note:tpl.note||'',sub:tpl.sub||null,tplId:tpl.id}:{})}:S.orders.find(x=>x.id==id);if(!o)return;curOrder=o.id;
+ const si=S.stages.findIndex(s=>s.id==stage(o.stage).id);const pd=paidOf(o),p=+o.price||0;
+ const main=`${isNew&&S.templates.length?`<div class="lbl">З шаблону</div><select class="in" id="oTpl">${opt(S.templates.map(t=>[t.id,t.name]),o.tplId||'','— без шаблону —')}</select>`:''}<div class="lbl">Що треба зробити</div><input class="in" id="oName" value="${esc(o.name)}" placeholder="Напр.: Маскот для кав'ярні">
+ <div class="lbl">Етап</div><div class="stage" id="oStage">${S.stages.map((s,i)=>`<button data-st="${esc(s.id)}" class="${i<si?'d':i==si?'c':''}">${esc(s.name)}</button>`).join('')}</div>
+ <div class="f2"><div><div class="lbl">Замовник<button data-act="newClientInline">+ новий</button></div><select class="in" id="oClient">${opt(S.clients.map(c=>[c.id,c.name]),o.clientId,'— вибрати —')}</select></div>
+ <div><div class="lbl">Дедлайн</div><input class="in" type="date" id="oDue" value="${esc(o.due)}"></div>
+ <div><div class="lbl">Тип</div>${pickSel('oType',S.types,o.type,'— вибрати —')}</div>
+ <div><div class="lbl">Програма</div>${pickSel('oApp',S.apps.map(a=>a.name),o.app,'— вибрати —')}</div>
+ <div><div class="lbl">Ціна, ₴</div><input class="in" type="number" min="0" step="50" id="oPrice" value="${esc(o.price)}"></div>
+ <div><div class="lbl">Як платить</div>${pickSel('oHow',S.hows,o.how,'— вибрати —')}</div></div>
+ 
+ <div class="lbl">Нотатка, правки від замовника</div><textarea class="in" id="oNote">${esc(o.note)}</textarea>`;
+ const files=`<div class="lbl">Файли й папки замовлення<button data-act="mkOrderDir">Створити папку замовлення</button><button data-act="linkFile">+ Додати</button></div><div id="oLinks">${linksHtml(o.links,'o')}</div><div class="note">ArtDesk лише запам'ятовує, де лежать файли. Нічого не переносить.</div>`;
+ const PL=S.payments.filter(x=>x.orderId==o.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const pay=`<div class="f2"><div><div class="lbl">Ціна</div><div class="in">${uah(p)}</div></div><div><div class="lbl">Оплачено</div><div class="in" style="color:var(--green)">${uah(pd)}</div></div></div><div class="lbl">Ще винні</div><div class="in" style="color:${p-pd>0?'var(--red)':'var(--green)'}">${p-pd>0?uah(p-pd):'нічого'}</div>${p?`<div class="pay" style="height:8px;margin-top:14px"><i style="width:${Math.min(100,Math.round(pd/p*100))}%"></i></div>`:''}
+ <div class="lbl">Надходження<button data-act="newPayFor">+ Записати оплату</button></div>${PL.length?PL.map(x=>`<div class="li"><div class="t"><div>${esc(dd(x.date))}.${esc((x.date||'').slice(0,4))} ${esc(x.note||'')}</div></div><b class="ok">+${uah(x.amount)}</b><button class="x-del" title="Видалити оплату" data-delpay="${x.id}">✕</button></div>`).join(''):'<div class="mut">Ще не було.</div>'}`;
+ const c=client(o.clientId);
+ open(isNew?'Нове замовлення':`${stTag(o.stage)}${esc(o.name)}`,isNew?[['Основне',main]]:[['Основне',main],['Файли',files],['Оплата',pay]],
+  `${isNew?'':`<button class="btn b-red left" data-act="delOrder">Видалити</button><button class="btn b-line" data-act="asTpl">Як шаблон</button>`}${c?.tg?`<a class="btn b-line" href="${esc(tgUrl(c.tg))}" target="_blank" rel="noopener">Telegram</a>`:''}${!isNew&&o.app&&S.apps.find(a=>a.name==o.app)?`<button class="btn b-line" data-app="${S.apps.find(a=>a.name==o.app).id}">Відкрити ${esc(o.app)}</button>`:''}<button class="btn b-blue" data-act="saveOrder">✓ Зберегти</button>`,tab);
+ panelCtx={kind:'order',o,isNew}};
+const readOrder=()=>{const{o}=panelCtx;if(!$('oName'))return o;o.name=$('oName').value.trim();o.clientId=$('oClient').value;o.due=$('oDue').value;const sv=id=>{const v=$(id).value.trim();return v=='__new'?'':v};o.type=sv('oType');o.app=sv('oApp');o.price=$('oPrice').value;o.how=sv('oHow');o.note=$('oNote').value;
+ if(o.type&&!S.types.includes(o.type))S.types.push(o.type);if(o.how&&!S.hows.includes(o.how))S.hows.push(o.how);return o};
+ACT.saveOrder=()=>{const o=readOrder();if(!o.name){toast('Напиши, що треба зробити');$('oName').focus();return}
+ if(panelCtx.isNew){S.orders.push(o);panelCtx.isNew=false}o.updated=new Date().toISOString();markDirty();close();renderAll();toast('Збережено')};
+ACT.delOrder=b=>{if(b.dataset.sure){S.orders=S.orders.filter(x=>x.id!=panelCtx.o.id);S.payments=S.payments.filter(p=>p.orderId!=panelCtx.o.id);markDirty();close();renderAll();toast('Замовлення видалено. Файли на диску не чіпав.')}else{b.dataset.sure=1;b.textContent='Точно видалити?'}};
+const setStage=(o,id)=>{const was=isDone(o);o.stage=id;if(isDone(o)&&!was)o.doneAt=today();if(!isDone(o))delete o.doneAt;o.updated=new Date().toISOString()};
+const tgUrl=t=>{t=String(t).trim();if(/^https:\/\//.test(t))return t;return 'https://t.me/'+t.replace(/^@/,'').replace(/^t\.me\//,'')};
+
+/* templates */
+const defSub=()=>{const L=S.tree.split('\n');const i=L.findIndex(l=>/^\s{4}\S/.test(l));if(i<0)return ['1 Ідея і референси','2 Ескізи','3 Робота','4 Версії','5 Відео процесу','6 Здано замовнику'];const out=[];for(let k=i;k<L.length&&/^\s{4}\S/.test(L[k]);k++)out.push(L[k].trim());return out};
+ACT.asTpl=()=>{const o=readOrder();open('Зберегти як шаблон',[['Шаблон',`<p class="mut" style="margin-top:0">Нові замовлення з цього шаблону одразу отримають ці дані. Усе можна змінити.</p><div class="lbl">Назва шаблону</div><input class="in" id="tName" value="${esc(o.type?o.type+' · '+o.name:o.name)}"><div class="lbl">Що взяти</div>${[['type','Тип: '+(o.type||'—')],['app','Програма: '+(o.app||'—')],['price','Ціна: '+(o.price?uah(o.price):'—')],['how','Як платить: '+(o.how||'—')],['note','Нотатка'],['client','Замовник: '+(client(o.clientId)?.name||'—')],['oname','Назва замовлення']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-tf="${k}" ${['type','app','price','how','note'].includes(k)?'checked':''}>${esc(l)}</label>`).join('')}<div class="lbl">Підпапки для папки замовлення (кожна з нового рядка)</div><textarea class="in" id="tSub" style="min-height:130px">${esc((o.sub||defSub()).join('\n'))}</textarea>`]],`<button class="btn b-line" data-backorder="${o.id}">Назад</button><button class="btn b-blue" data-act="saveTpl">✓ Зберегти шаблон</button>`);panelCtx={kind:'tpl',o}};
+ACT.saveTpl=()=>{const{o,t:old}=panelCtx;const f={};document.querySelectorAll('[data-tf]').forEach(c=>f[c.dataset.tf]=c.checked);const t=old||{id:uid()};t.name=$('tName').value.trim()||'Шаблон';
+ if(o){t.type=f.type?o.type:'';t.app=f.app?o.app:'';t.price=f.price?o.price:'';t.how=f.how?o.how:'';t.note=f.note?o.note:'';t.clientId=f.client?o.clientId:'';t.oname=f.oname?o.name:''}
+ else{t.type=$('tType').value.trim();t.app=$('tApp').value.trim();t.price=$('tPrice').value;t.how=$('tHow').value.trim();t.note=$('tNote').value;t.oname=$('tOname').value.trim()}
+ t.sub=$('tSub').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!old)S.templates.push(t);markDirty();toast('Шаблон збережено');if(o&&S.orders.includes(o))orderPanel(o.id);else ACT.tplList()};
+ACT.tplList=()=>open('Шаблони',[['Шаблони',S.templates.length?S.templates.map(t=>`<div class="li"><div class="t"><div class="n">${esc(t.name)}</div><div class="mut">${esc([t.type,t.app,t.price?uah(t.price):'',t.how].filter(Boolean).join(' · '))}</div></div><button class="btn b-blue sm" data-tplnew="${t.id}">Нове</button><button class="x-del" data-tpled="${t.id}" title="Змінити">✎</button><button class="x-del" data-tpldel="${t.id}" title="Видалити">✕</button></div>`).join(''):'<div class="empty">Шаблонів ще немає. Відкрий будь-яке замовлення (і з архіву) і натисни «Як шаблон», або створи новий тут.</div>']],`<button class="btn b-line" data-act="tplNew">+ Новий шаблон</button>`);
+const tplEdit=t=>{open(t.name?'Шаблон: '+esc(t.name):'Новий шаблон',[['Шаблон',`<div class="lbl">Назва шаблону</div><input class="in" id="tName" value="${esc(t.name||'')}"><div class="lbl">Назва замовлення</div><input class="in" id="tOname" value="${esc(t.oname||'')}"><div class="f2"><div><div class="lbl">Тип</div><input class="in" id="tType" value="${esc(t.type||'')}"></div><div><div class="lbl">Програма</div><input class="in" id="tApp" value="${esc(t.app||'')}"></div><div><div class="lbl">Ціна, ₴</div><input class="in" type="number" id="tPrice" value="${esc(t.price||'')}"></div><div><div class="lbl">Як платить</div><input class="in" id="tHow" value="${esc(t.how||'')}"></div></div><div class="lbl">Нотатка</div><textarea class="in" id="tNote">${esc(t.note||'')}</textarea><div class="lbl">Підпапки замовлення</div><textarea class="in" id="tSub" style="min-height:130px">${esc((t.sub||defSub()).join('\n'))}</textarea>`]],`<button class="btn b-line" data-act="tplList">Назад</button><button class="btn b-blue" data-act="saveTpl">✓ Зберегти</button>`);panelCtx={kind:'tpl',o:null,t:S.templates.includes(t)?t:null}};
+ACT.tplNew=()=>tplEdit({});
+ACT.mkOrderDir=async()=>{if(!needFS())return;const o=readOrder();const c=client(o.clientId);const safe=x=>String(x||'').replace(/[<>:"/\\|?*]/g,'-').trim();const name=safe(`${(o.created||today()).slice(0,7)} · ${o.name||'Замовлення'}${c?' · '+c.name:''}`);const dir=join(HOME,'ArtDesk','Замовлення',name);
+ try{await D.fs.mkdir(dir,{recursive:true});for(const sdir of (o.sub||(S.templates.find(t=>t.id==o.tplId)?.sub)||defSub()))await D.fs.mkdir(join(dir,safe(sdir)),{recursive:true});o.links=o.links||[];if(!o.links.find(l=>l.path==dir))o.links.unshift({path:dir,label:'Папка замовлення'});markDirty();$('oLinks').innerHTML=linksHtml(o.links,'o');toast('Папку створено');D.shell.openPath(dir).catch(()=>{})}catch(e){toast('Не вдалося: '+e.message)}};
+
+/* ---------- clients ---------- */
+const drawClients=()=>{$('clList').innerHTML=S.clients.length?`<div class="row r-cl" style="color:var(--mut);font-size:12px"><span></span><span>Замовник</span><span class="h">Telegram</span><span class="h">Замовлень</span><span>Винні</span></div>`+S.clients.map(c=>{const L=S.orders.filter(o=>o.clientId==c.id);const owe=L.reduce((s,o)=>s+oweOf(o),0);return `<button class="row r-cl" data-client="${c.id}"><span class="av2" style="background:${esc(c.color||'#4c9bff')}">${esc(initials(c.name)[0])}</span><span><b>${esc(c.name)}</b><div class="mut">${esc([...new Set(L.map(o=>o.type).filter(Boolean))].join(', '))}</div></span><span class="tgm h">${esc(c.tg||'')}</span><span class="h">${L.length}</span><b style="color:${owe?'var(--red)':'var(--green)'}">${uah(owe)}</b></button>`}).join(''):`<div class="empty" style="margin:12px 0">Замовників ще немає. <button data-act="newClient">+ Додати першого</button></div>`};
+const CLR=['#f5c046','#4c9bff','#3ecf8e','#a98bff','#f0506e','#9fd0ff'];
+const clientPanel=(id,back)=>{const isNew=!id;const c=isNew?{id:uid(),name:'',tg:'',note:'',color:CLR[S.clients.length%6]}:client(id);if(!c)return;const L=S.orders.filter(o=>o.clientId==c.id);
+ open(isNew?'Новий замовник':esc(c.name),[['Замовник',`<div class="lbl">Ім'я або назва</div><input class="in" id="cName" value="${esc(c.name)}" placeholder="Кав'ярня «Зерно»"><div class="lbl">Telegram</div><input class="in" id="cTg" value="${esc(c.tg)}" placeholder="@нікнейм"><div class="lbl">Нотатка</div><textarea class="in" id="cNote" placeholder="Що любить, як надсилає правки">${esc(c.note)}</textarea>
+  ${isNew?'':`<div class="lbl">Замовлення</div>${L.length?L.map(o=>`<button class="dl" data-order="${o.id}"><i style="background:${esc(stage(o.stage).color)}"></i><div><div class="n">${esc(o.name)}</div><div class="m">${stTag(o.stage)}${o.price?uah(o.price):''}</div></div>${dueTag(o)}</button>`).join(''):'<div class="mut">Ще немає.</div>'}`}`]],
+  `${isNew?'':`<button class="btn b-red left" data-act="delClient">Видалити</button>`}${c.tg?`<a class="btn b-line" href="${esc(tgUrl(c.tg))}" target="_blank" rel="noopener">Чат у Telegram</a>`:''}<button class="btn b-blue" data-act="saveClient">✓ Зберегти</button>`);
+ panelCtx={kind:'client',c,isNew,back}};
+ACT.saveClient=()=>{const{c,isNew,back}=panelCtx;c.name=$('cName').value.trim();c.tg=$('cTg').value.trim();c.note=$('cNote').value;if(!c.name){toast('Напиши ім\'я');return}if(isNew)S.clients.push(c);markDirty();
+ if(back){back.o.clientId=c.id;orderPanel(back.isNew?null:back.o.id);if(back.isNew){panelCtx.o=back.o;restoreOrderForm(back.o)}}else{close()}renderAll();toast('Збережено')};
+const restoreOrderForm=o=>{panelCtx={kind:'order',o,isNew:true};$('oName').value=o.name||'';$('oClient').value=o.clientId||'';$('oDue').value=o.due||'';$('oType').value=o.type||'';$('oApp').value=o.app||'';$('oPrice').value=o.price||'';$('oHow').value=o.how||'';$('oNote').value=o.note||'';$('pT').textContent='Нове замовлення'};
+ACT.delClient=b=>{if(b.dataset.sure){const id=panelCtx.c.id;S.clients=S.clients.filter(x=>x.id!=id);S.orders.forEach(o=>{if(o.clientId==id)o.clientId=''});markDirty();close();renderAll();toast('Замовника видалено')}else{b.dataset.sure=1;b.textContent='Точно видалити?'}};
+ACT.newClient=()=>clientPanel();
+ACT.newClientInline=()=>{const back={...panelCtx,o:readOrder()};clientPanel(null,back)};
+
+/* ---------- files ---------- */
+const drawFiles=()=>{$('foldList').innerHTML=S.folders.length?S.folders.map(f=>`<div class="li"><span style="color:${esc(f.color||'#4c9bff')}">${FOLDER_IC}</span><button class="t" style="text-align:left" data-folder="${f.id}"><div class="n">${esc(f.name)}</div><div class="mut">${esc(f.path)}</div></button><button class="x-del" data-pinf="${f.id}" title="На Старті" style="color:${f.pin?'var(--yel)':''}">${f.pin?'★':'☆'}</button><button class="x-del" data-delf="${f.id}" title="Прибрати зі списку (папка лишиться на місці)">✕</button></div>`).join(''):'<div class="empty">Ще немає папок. <button data-act="addFolder">+ Додати папку</button></div>';
+ $('tree').innerHTML=S.tree.split('\n').filter(l=>l.trim()).map(l=>`<div class="fl" style="--d:${Math.floor(l.match(/^ */)[0].length/2)}">▸ ${esc(l.trim())}</div>`).join('')+`<p class="mut">Порожній шаблон. Його можна змінити: <button style="color:var(--blue)" data-act="editTree">редагувати</button>. Папки створюються лише після кнопки.</p>`};
+const folderPanel=async id=>{const f=S.folders.find(x=>x.id==id);if(!f)return;
+ open(esc(f.name),[['Вміст','<div class="mut">Завантажую…</div>']],`<button class="btn b-line left" data-act="editFolder">Перейменувати</button><button class="btn b-line" data-path="${esc(f.path)}">Відкрити в Провіднику</button>`);panelCtx={kind:'folder',f};
+ if(!FS){$('pB').innerHTML='<div class="mut">Вміст папки видно лише у встановленій програмі.</div>';return}
+ try{const E=(await D.fs.readdir(f.path)).filter(e=>!e.name.startsWith('.')&&!/^desktop\.ini$/i.test(e.name)).sort((a,b)=>(b.isDirectory-a.isDirectory)||a.name.localeCompare(b.name,'uk'));
+  $('pB').innerHTML=`<div class="crumbs">${esc(f.path)}</div>`+(E.length?E.slice(0,400).map(e=>{const p=join(f.path,e.name);return `<div class="li"><span class="ext">${e.isDirectory?'ПАПКА':esc(extOf(e.name).toUpperCase())}</span><div class="t"><div>${esc(e.name)}</div></div><button class="btn b-line sm" data-path="${esc(p)}">Відкрити</button></div>`}).join('')+(E.length>400?`<div class="mut">…і ще ${E.length-400}</div>`:''):'<div class="mut">Порожня папка.</div>')}
+ catch(e){$('pB').innerHTML=`<div class="card warn"><div class="t">Папку не знайдено</div><div class="mut">${esc(e.message)}</div></div>`}};
+ACT.editFolder=()=>{const f=panelCtx.f;open('Папка',[['Назва',`<div class="lbl">Як показувати</div><input class="in" id="fName" value="${esc(f.name)}"><div class="lbl">Колір</div><div class="ed"><input type="color" id="fColor" value="${esc(f.color||'#4c9bff')}"></div><div class="lbl">Шлях</div><div class="mut">${esc(f.path)}</div>`]],`<button class="btn b-blue" data-act="saveFolder">✓ Зберегти</button>`);panelCtx={kind:'folderEdit',f}};
+ACT.saveFolder=()=>{const f=panelCtx.f;f.name=$('fName').value.trim()||f.name;f.color=$('fColor').value;markDirty();close();renderAll()};
+ACT.addFolder=()=>{if(!needFS())return;pick({dirs:true,title:'Вибрати папку'},p=>{S.folders.push({id:uid(),name:baseName(p),path:p,pin:true,color:'#4c9bff'});markDirty();renderAll();toast('Папку додано')})};
+ACT.editTree=()=>{open('Шаблон структури',[['Шаблон',`<p class="mut">Кожен рядок — папка. Два пробіли на початку — папка всередині попередньої.</p><textarea class="in" id="treeTx" style="min-height:420px;font-family:ui-monospace,Consolas,monospace;font-size:13px">${esc(S.tree)}</textarea>`]],`<button class="btn b-line left" data-act="resetTree">Як було</button><button class="btn b-blue" data-act="saveTree">✓ Зберегти</button>`)};
+ACT.saveTree=()=>{S.tree=$('treeTx').value;markDirty();close();drawFiles()};
+ACT.resetTree=()=>{$('treeTx').value=DEF().tree};
+const treePaths=root=>{const out=[],st=[];S.tree.split('\n').filter(l=>l.trim()).forEach(l=>{const d=Math.floor(l.match(/^ */)[0].length/2);st.length=d;st[d]=l.trim().replace(/[<>:"/\\|?*]/g,'-');out.push(join(root,...st.slice(0,d+1)))});return out};
+ACT.mkTree=()=>{if(!needFS())return;const root=join(HOME,'ArtDesk');const P=treePaths(root);
+ open('Створити папки',[['Що буде',`<p class="mut" style="margin-top:0">Створю порожні папки в <b>${esc(root)}</b>. Наявні папки й файли не чіпаю, нічого не переношу.</p>${P.map(p=>`<div class="mut" style="padding:2px 0">${esc(p.slice(root.length+1))}</div>`).join('')}`]],`<button class="btn b-line" data-x>Скасувати</button><button class="btn b-blue" data-act="mkTreeGo">Створити</button>`)};
+ACT.mkTreeGo=async()=>{const root=join(HOME,'ArtDesk');let n=0;try{for(const p of treePaths(root)){if(!(await D.fs.exists(p))){await D.fs.mkdir(p,{recursive:true});n++}}
+ if(!S.folders.find(f=>f.path==root))S.folders.unshift({id:uid(),name:'ArtDesk',path:root,pin:true,color:'#4c9bff'});markDirty();close();renderAll();toast(`Створено папок: ${n}`)}catch(e){toast('Помилка: '+e.message)}};
+
+/* ---------- apps ---------- */
+const drawApps=()=>{$('appGroups').innerHTML=S.groups.map(g=>{const L=S.apps.filter(a=>a.group==g.id);return `<div class="card"><h2><i style="width:8px;height:8px;border-radius:50%;background:${esc(g.color)};display:inline-block"></i>${esc(g.name)}<span class="sp"></span><span class="mut">${L.length}</span></h2>${L.map(a=>`<div class="li"><button class="fold" style="padding:2px 0" data-app="${a.id}">${badge(a,g.color)}<span class="t">${esc(a.name)}</span></button><button class="x-del" data-pina="${a.id}" title="На Старті" style="color:${a.pin?'var(--yel)':''}">${a.pin?'★':'☆'}</button><button class="x-del" data-edita="${a.id}" title="Змінити">✎</button></div>`).join('')||'<div class="mut">Порожньо.</div>'}</div>`}).join('')+(S.apps.length?'':`<div class="card" style="grid-column:1/-1"><div class="empty">Програм ще немає. <button data-act="scanApps">Знайти на комп'ютері</button> або <button data-act="addApp">додати вручну</button>.</div></div>`)};
+const guessGroup=n=>{n=n.toLowerCase();const R=[["draw",/krita|ibis|veikk|clip ?studio|paint|medibang|sai\b|krita|wacom|huion|xp-pen/],["design",/photoshop|illustrator|indesign|figma|affinity|canva|corel|lightroom|acrobat|inkscape|gimp/],["anim",/animate|obs|premiere|after effects|davinci|blender|capcut|vegas|toon ?boom|spine|media encoder|audition/],["chat",/telegram|discord|viber|zoom|skype|whatsapp|teams|slack/],["web",/chrome|firefox|edge|opera|brave|browser|браузер/],["games",/steam|epic|battle\.?net|riot|minecraft|ubisoft|ea app|origin|gog|roblox|valorant|game|гр[аи]/]];for(const[g,r]of R)if(r.test(n))return S.groups.find(x=>x.id==g)?g:S.groups[S.groups.length-1].id;return (S.groups.find(x=>x.id=='util')||S.groups[S.groups.length-1]).id};
+const appPanel=id=>{const isNew=!id;const a=isNew?{id:uid(),name:'',path:'',group:S.groups[0]?.id,pin:false}:S.apps.find(x=>x.id==id);if(!a)return;
+ open(isNew?'Додати програму':esc(a.name),[['Програма',`<div class="lbl">Файл програми або ярлик<button data-act="pickApp">Вибрати…</button></div><input class="in" id="aPath" value="${esc(a.path)}" placeholder="C:\\Program Files\\Krita\\bin\\krita.exe"><div class="lbl">Назва</div><input class="in" id="aName" value="${esc(a.name)}"><div class="lbl">Група</div><select class="in" id="aGroup">${opt(S.groups.map(g=>[g.id,g.name]),a.group)}</select><label class="chk" style="border:0;margin-top:10px"><input type="checkbox" id="aPin"${a.pin?' checked':''}>Показувати на «Старті»</label><label class="chk" style="border:0"><input type="checkbox" id="aSketch"${S.sketchApp==a.id?' checked':''}>Відкривати кнопкою «Швидкий ескіз»</label><div class="note">Видалення звідси прибирає програму лише з ArtDesk. На комп'ютері нічого не зміниться.</div>`]],
+  `${isNew?'':`<button class="btn b-red left" data-act="delApp">Прибрати</button>`}<button class="btn b-blue" data-act="saveApp">✓ Зберегти</button>`);panelCtx={kind:'app',a,isNew}};
+ACT.pickApp=()=>pick({title:'Вибрати програму',exts:['exe','lnk','url','appref-ms','bat']},p=>{$('aPath').value=p;if(!$('aName').value)$('aName').value=baseName(p).replace(/\.(exe|lnk|url|appref-ms|bat)$/i,'');$('aGroup').value=guessGroup($('aName').value)});
+ACT.saveApp=()=>{const{a,isNew}=panelCtx;a.path=$('aPath').value.trim().replace(/^"|"$/g,'');a.name=$('aName').value.trim()||baseName(a.path);a.group=$('aGroup').value;a.pin=$('aPin').checked;if(!a.path){toast('Вкажи файл програми');return}
+ if($('aSketch').checked)S.sketchApp=a.id;else if(S.sketchApp==a.id)S.sketchApp=null;if(isNew)S.apps.push(a);markDirty();close();renderAll();toast('Збережено')};
+ACT.delApp=()=>{S.apps=S.apps.filter(x=>x.id!=panelCtx.a.id);if(S.sketchApp==panelCtx.a.id)S.sketchApp=null;markDirty();close();renderAll()};
+ACT.addApp=()=>appPanel();
+ACT.editGroups=()=>{open('Групи програм',[['Групи',`<div id="grpEd">${S.groups.map(g=>grpRow(g)).join('')}</div><button class="btn b-line" data-act="addGrp" style="margin-top:8px">+ Група</button><p class="mut">Програми з видаленої групи переїдуть у першу групу.</p>`]],`<button class="btn b-blue" data-act="saveGroups">✓ Зберегти</button>`)};
+const grpRow=g=>`<div class="ed" data-gid="${esc(g.id)}"><input type="color" value="${esc(g.color)}"><input class="in" value="${esc(g.name)}"><button class="x-del" data-rmrow>✕</button></div>`;
+ACT.addGrp=()=>$('grpEd').insertAdjacentHTML('beforeend',grpRow({id:uid(),name:'',color:'#8b94a7'}));
+ACT.saveGroups=()=>{const G=[...$('grpEd').querySelectorAll('.ed')].map(r=>({id:r.dataset.gid,color:r.children[0].value,name:r.children[1].value.trim()})).filter(g=>g.name);if(!G.length){toast('Потрібна хоча б одна група');return}S.groups=G;S.apps.forEach(a=>{if(!G.find(g=>g.id==a.group))a.group=G[0].id});markDirty();close();renderAll()};
+ACT.scanApps=async()=>{if(!needFS())return;open('Знайти програми',[['Знайдено','<div class="mut">Шукаю ярлики на робочому столі та в меню «Пуск»…</div>']],'');
+ const roots=[join(HOME,'Desktop'),join(HOME,'OneDrive','Desktop'),join(HOME,'OneDrive','Робочий стіл'),'C:\\Users\\Public\\Desktop',join(HOME,'AppData','Roaming','Microsoft','Windows','Start Menu','Programs'),'C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs'];
+ const found=new Map();const walk=async(dir,depth)=>{let E;try{E=await D.fs.readdir(dir)}catch(e){return}for(const e of E){const p=join(dir,e.name);if(e.isDirectory&&depth<2&&!/^(startup|автозавантаження|windows|administrative|accessibility|maintenance|system tools)/i.test(e.name))await walk(p,depth+1);else if(e.isFile&&/\.(lnk|url|exe|appref-ms)$/i.test(e.name)){const n=e.name.replace(/\.(lnk|url|exe|appref-ms)$/i,'').trim();if(/uninstall|видал|readme|help|довідк|website|manual|license|release notes|documentation/i.test(n))continue;const k=n.toLowerCase();if(!found.has(k))found.set(k,{name:n,path:p})}}};
+ for(const r of roots)await walk(r,0);
+ const have=new Set(S.apps.map(a=>a.path.toLowerCase()));const L=[...found.values()].filter(a=>!have.has(a.path.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'uk'));scanList=L;
+ $('pB').innerHTML=L.length?`<p class="mut" style="margin-top:0">Познач, що додати в ArtDesk. Ярлики лишаються там, де є.</p>${S.groups.map(g=>{const GL=L.map((a,i)=>[a,i]).filter(([a])=>guessGroup(a.name)==g.id);return GL.length?`<div class="lbl" style="color:${esc(g.color)}">${esc(g.name)}</div>`+GL.map(([a,i])=>`<label class="chk"><input type="checkbox" data-scan="${i}"${g.id!='games'&&g.id!='util'?' checked':''}>${esc(a.name)}</label>`).join(''):''}).join('')}`:'<div class="mut">Нових програм не знайдено.</div>';
+ $('pF').innerHTML=L.length?`<button class="btn b-line" data-x>Скасувати</button><button class="btn b-blue" data-act="scanAdd">Додати позначені</button>`:''};
+let scanList=[];
+ACT.scanAdd=()=>{let n=0;document.querySelectorAll('[data-scan]').forEach(c=>{if(c.checked){const a=scanList[+c.dataset.scan];S.apps.push({id:uid(),name:a.name,path:a.path,group:guessGroup(a.name),pin:/krita|photoshop|illustrator|figma|telegram/i.test(a.name)});n++}});markDirty();close();renderAll();toast(`Додано програм: ${n}`)};
+const launchApp=id=>{const a=S.apps.find(x=>x.id==id);if(a)openPath(a.path).then(()=>{})};
+ACT.sketch=()=>{const a=S.apps.find(x=>x.id==S.sketchApp)||S.apps.find(x=>/krita/i.test(x.name));if(a){launchApp(a.id);toast('Відкриваю '+a.name)}else{toast('Додай Krita в «Програми» і познач «Швидкий ескіз»');go('apps')}};
+
+/* ---------- money ---------- */
+const drawMoney=()=>{const d=new Date(),ym=today().slice(0,7),y=ym.slice(0,4);const m=S.payments.filter(p=>(p.date||'').startsWith(ym)).reduce((s,p)=>s+(+p.amount||0),0);const yr=S.payments.filter(p=>(p.date||'').startsWith(y)).reduce((s,p)=>s+(+p.amount||0),0);const owe=S.orders.reduce((s,o)=>s+oweOf(o),0);
+ $('moneyTop').innerHTML=`<div class="card"><span class="mut">Отримано за ${MONTHS[d.getMonth()]}</span><b style="color:var(--green)">${uah(m)}</b></div><div class="card"><span class="mut">Ще винні замовники</span><b style="color:${owe?'var(--red)':'var(--green)'}">${uah(owe)}</b></div><div class="card"><span class="mut">Отримано за ${y} рік</span><b>${uah(yr)}</b></div>`;
+ const L=S.orders.filter(o=>+o.price).sort((a,b)=>oweOf(b)-oweOf(a));
+ $('payList').innerHTML=L.length?`<div class="row r-pay" style="color:var(--mut);font-size:12px"><span>Замовлення</span><span class="h">Як платить</span><span>Ціна</span><span class="h">Оплачено</span><span>Винні</span></div>`+L.map(o=>{const owe=oweOf(o);return `<button class="row r-pay" data-order="${o.id}" data-tab="2"><span><b>${esc(o.name)}</b><div class="mut">${esc(client(o.clientId)?.name||'')}</div></span><span class="mut h">${esc(o.how)}</span><span>${uah(o.price)}</span><span class="h" style="color:var(--green)">${uah(paidOf(o))}</span><b style="color:${owe?'var(--red)':'var(--green)'}">${owe?uah(owe):'✓'}</b></button>`}).join(''):`<div class="empty" style="margin:12px 0">Тут будуть замовлення з ціною. <button data-act="newOrder">+ Нове замовлення</button></div>`};
+const payPanel=orderId=>{const L=S.orders.filter(o=>+o.price&&(oweOf(o)>0||o.id==orderId));if(!L.length){toast('Спершу створи замовлення з ціною');return}
+ const o0=S.orders.find(o=>o.id==orderId)||L[0];
+ open('Записати оплату',[['Оплата',`<div class="lbl">За яке замовлення</div><select class="in" id="pOrder">${opt(L.map(o=>[o.id,`${o.name} · винні ${uah(oweOf(o))}`]),o0.id)}</select><div class="f2"><div><div class="lbl">Сума, ₴</div><input class="in" type="number" min="0" id="pAmt" value="${oweOf(o0)||''}"></div><div><div class="lbl">Дата</div><input class="in" type="date" id="pDate" value="${today()}"></div></div><div class="lbl">Примітка</div><input class="in" id="pNote" placeholder="передоплата, Monobank…">`]],`<button class="btn b-line" data-x>Скасувати</button><button class="btn b-green" data-act="savePay">Записати</button>`);panelCtx={kind:'pay',back:orderId}};
+ACT.savePay=()=>{const amt=+$('pAmt').value;if(!(amt>0)){toast('Вкажи суму');return}S.payments.push({id:uid(),orderId:$('pOrder').value,amount:amt,date:$('pDate').value||today(),note:$('pNote').value.trim()});markDirty();const back=panelCtx.back;if(back)orderPanel(back,2);else close();renderAll();toast('Оплату записано: +'+uah(amt))};
+ACT.newPay=()=>payPanel();
+ACT.newPayFor=()=>{readOrder();payPanel(panelCtx.o.id)};
+ACT.newOrder=()=>orderPanel();
+
+/* ---------- archive & portfolio ---------- */
+const thumbs=new Map();
+const thumb=o=>{const l=(o.links||[]).find(x=>isImg(x.path));const id='th-'+o.id;if(l&&FS){if(thumbs.has(l.path))return `<div class="th"><img alt="" src="${thumbs.get(l.path)}"></div>`;
+  D.fs.stat(l.path).then(st=>st.size<15e6?D.fs.readFile(l.path,'base64'):null).then(b=>{if(!b)return;const u=`data:image/${extOf(l.path)=='jpg'?'jpeg':extOf(l.path)};base64,${b}`;thumbs.set(l.path,u);document.querySelectorAll('#'+CSS.escape(id)).forEach(e=>e.innerHTML=`<img alt="" src="${u}">`)}).catch(()=>{});return `<div class="th" id="${id}">…</div>`}
+ return `<div class="th">${l?'зображення':'немає картинки'}</div>`};
+const wk=o=>`<div class="wk"><button style="width:100%;text-align:left" data-order="${o.id}">${thumb(o)}</button><div class="b"><div class="n">${esc(o.name)}</div><div class="m mut"><span>${esc(client(o.clientId)?.name||o.type||'')}</span><button class="star" data-star="${o.id}" title="${o.star?'Прибрати з портфоліо':'У портфоліо'}">${o.star?'★':'☆'}</button></div></div></div>`;
+const drawArchive=()=>{const L=S.orders.filter(isDone).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));const G={};L.forEach(o=>{const k=(o.doneAt||'').slice(0,7)||'без дати';(G[k]=G[k]||[]).push(o)});
+ $('archList').innerHTML=L.length?Object.entries(G).map(([k,A])=>`<h3>${k.length==7?MONTHS[+k.slice(5)-1].replace(/^./,c=>c.toUpperCase())+' '+k.slice(0,4):k}</h3><div class="gal">${A.map(wk).join('')}</div>`).join(''):`<div class="empty">Тут з'являться здані роботи. Переведи замовлення на етап «${esc(doneStage().name)}».</div>`};
+const drawPortfolio=()=>{const L=S.orders.filter(o=>o.star);const M=S.mine.pf.map(p=>({path:p,name:baseName(p),t:0,size:0}));$('pfList').innerHTML=(L.length||M.length)?L.map(wk).join('')+M.map(f=>`<div class="wk"><button style="width:100%" data-path="${esc(f.path)}">${FS?imgThumb(f.path,0):'<div class="th"></div>'}</button><div class="b"><div class="n">${esc(f.name)}</div><div class="m mut"><span>Для себе</span><button class="star" data-mpf="${esc(f.path)}">★</button></div></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Порожньо. Познач зірочкою роботи в архіві.</div>'};
+
+/* ---------- for myself ---------- */
+const ART=['png','jpg','jpeg','webp','gif','kra','psd','ai','clip','ipv','svg','mp4','mkv'];
+let mineCache=null,mineTab='new';
+const mineScan=async()=>{const p=S.mine.path;if(!FS||!p)return [];try{const E=(await D.fs.readdir(p)).filter(e=>e.isFile&&ART.includes(extOf(e.name)));const out=[];for(const e of E.slice(0,600)){const f=join(p,e.name);try{const st=await D.fs.stat(f);out.push({path:f,name:e.name,t:st.mtimeMs,size:st.size})}catch(x){}}return out.sort((a,b)=>b.t-a.t)}catch(e){toast('Папку «Для себе» не відкрито: '+e.message);return []}};
+const imgThumb=(path,size,cls='th')=>{const id='m'+Math.random().toString(36).slice(2,9);if(!isImg(path)||size>12e6)return `<div class="${cls}"><span class="ext">${esc(extOf(path).toUpperCase())}</span></div>`;if(thumbs.has(path))return `<div class="${cls}"><img alt="" src="${thumbs.get(path)}"></div>`;
+ D.fs.readFile(path,'base64').then(b=>{const u=`data:image/${extOf(path)=='jpg'?'jpeg':extOf(path)};base64,${b}`;thumbs.set(path,u);const e=document.getElementById(id);if(e)e.innerHTML=`<img alt="" src="${u}">`}).catch(()=>{});return `<div class="${cls}" id="${id}">…</div>`};
+const mineCard=(f,small)=>{const inA=S.mine.arch.includes(f.path),inP=S.mine.pf.includes(f.path);const d=new Date(f.t);
+ return small?`<button class="wk" data-path="${esc(f.path)}" title="${esc(f.name)}">${imgThumb(f.path,f.size)}<div class="b mut" style="padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</div></button>`
+ :`<div class="wk"><button style="width:100%" data-path="${esc(f.path)}">${imgThumb(f.path,f.size)}</button><div class="b"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</div><div class="m mut"><span>${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}</span><span style="display:flex;gap:2px"><button class="x-del" data-mpf="${esc(f.path)}" title="${inP?'Прибрати з портфоліо':'У портфоліо'}" style="color:${inP?'var(--yel)':''}">${inP?'★':'☆'}</button><button class="x-del" data-march="${esc(f.path)}" title="${inA?'Повернути в нові':'В архів (файл лишиться на місці)'}">${inA?'↩':'▣'}</button><button class="x-del" data-showin="${esc(f.path)}" title="Показати в папці">↗</button></span></div></div></div>`};
+const drawMine=async()=>{const p=S.mine.path;
+ $('mineBar').innerHTML=`<button class="${mineTab=='new'?'on':''}" data-mtab="new">Нові</button><button class="${mineTab=='arch'?'on':''}" data-mtab="arch">Архів</button><span class="mut" style="font-size:13px">${p?'Папка: '+esc(p):''}</span><span class="sp"></span><button class="btn b-line" data-act="minePick">${p?'Змінити папку':'Вибрати папку'}</button>${p?'<button class="btn b-line" data-path="'+esc(p)+'">Відкрити папку</button>':''}<button class="btn b-blue" data-act="sketch">Новий малюнок</button>`;
+ if(!FS){$('mineList').innerHTML='<div class="empty" style="grid-column:1/-1">Малюнки видно лише у встановленій програмі.</div>';return}
+ if(!p){$('mineList').innerHTML='<div class="empty" style="grid-column:1/-1">Вибери папку, куди кидаєш малюнки для себе (наприклад, робочий стіл). ArtDesk лише показує їх тут, нічого не переносить. <button data-act="minePick">Вибрати папку</button></div>';return}
+ $('mineList').innerHTML='<div class="mut">Завантажую…</div>';mineCache=await mineScan();
+ const L=mineCache.filter(f=>mineTab=='arch'?S.mine.arch.includes(f.path):!S.mine.arch.includes(f.path));
+ $('mineList').innerHTML=L.length?L.slice(0,120).map(f=>mineCard(f)).join(''):`<div class="empty" style="grid-column:1/-1">${mineTab=='arch'?'Архів порожній. Кнопка ▣ на малюнку кладе його сюди (файл лишається на місці).':'Малюнків тут поки немає.'}</div>`};
+const drawMineStart=async()=>{const el=$('mineStart');if(!FS||!S.mine.path){el.innerHTML=`<div class="empty" style="grid-column:1/-1">Тут будуть останні малюнки для себе. <button data-act="minePick">Вибрати папку</button></div>`;return}
+ const L=(mineCache||await mineScan()).filter(f=>!S.mine.arch.includes(f.path)).slice(0,6);el.innerHTML=L.length?L.map(f=>mineCard(f,true)).join(''):'<div class="empty" style="grid-column:1/-1">Нових малюнків немає.</div>'};
+ACT.minePick=()=>{if(!needFS())return;pick({dirs:true,title:'Папка «Для себе»'},p=>{S.mine.path=p;mineCache=null;markDirty();if(cur=='mine')drawMine();else go('mine')})};
+
+/* ---------- share ---------- */
+const SHARE_MD="# Як встановити ArtDesk\n\n## Що потрібно\n- Програма Claude для Windows на комп'ютері, вхід під своїм акаунтом.\n- Файл `artdesk.html` (покласти на робочий стіл).\n\n## Кроки\n1. Відкрити Claude на комп'ютері, почати нову розмову в режимі, де Claude має доступ до комп'ютера (Cowork / Claude Code), і дати йому доступ до робочого столу та домашньої папки.\n2. Вставити повідомлення нижче (розділ «Повідомлення для Claude») і надіслати.\n3. Коли Claude дасть посилання на ArtDesk: відкрити його, натиснути **«Встановити ArtDesk»**, потім у програмі ArtDesk натиснути **«Дозволити»** і в Claude **Allow**.\n4. Закрити ArtDesk і написати Claude: «ArtDesk встановлено, наповнюй». Після цього знову відкрити ArtDesk.\n\n## Оновлення потім\nВам надсилають новий `artdesk.html`. Напишіть своєму Claude: «Онови мій ArtDesk з цього файлу (опублікуй нову версію того самого артефакту)». Дані не губляться: вони в папці `ArtDesk` у домашній папці.\n\n---\n\n## Повідомлення для Claude\n\nПривіт. На робочому столі лежить файл artdesk.html — це програма ArtDesk (робочий стіл художника). Будь ласка:\n\n1. Опублікуй цей файл як мій власний артефакт з назвою «ArtDesk» (без змін у коді). Потім задай йому можливості: `desktop: {}`, `dictation: {}` і `ui: {claims: \"all\"}` — у файлі вже є маніфест із дозволом \"full-access\". Дай мені посилання, щоб я встановив його як програму Windows. Зачекай, поки я напишу «ArtDesk встановлено, наповнюй».\n\n2. Після цього заповни ArtDesk тим, що є на комп'ютері. ПРАВИЛО: нічого не переміщуй, не перейменовуй і не видаляй — ні файлів, ні ярликів. Лише додавай посилання в ArtDesk. Без особистих звертань та імен у програмі.\n   Дані ArtDesk — файл `%USERPROFILE%\\ArtDesk\\artdesk-data.json` (JSON). Перед змінами переконайся, що програма ArtDesk закрита, і зроби копію файлу поруч. Що заповнити:\n   - `apps`: програми з робочого столу і меню «Пуск» (ярлики .lnk/.url/.exe): `{id, name, path, group, pin}`. Групи (`group`): draw (Малювання: Krita, ibisPaint, драйвер VEIKK), design (Photoshop, Illustrator, InDesign, Figma), anim (Animate, OBS), chat (Telegram, Discord), web (браузери), games (Steam, Epic, ігри), util (решта). `pin: true` для щоденних: Krita, Photoshop, Illustrator, Figma, Telegram. `id` — будь-який унікальний рядок.\n   - `folders`: папки проєктів: `{id, name, path, pin, color}` — наприклад Робочий стіл\\арти та її підпапки (krita, ilustrator, Adobe Animate 2022, шрифти…), «сайт», «model», «нулп», папки проєктів (САВЦІ ТОМ 1, ГОТ МАНГА, синій птах), якщо знайдеш. `pin: true` для 4–6 головних. `color` — один із #4c9bff, #a98bff, #3ecf8e, #f5c046, #f0506e.\n   - `mine.path`: папка, куди я кидаю малюнки «для себе» (зазвичай робочий стіл, з урахуванням OneDrive).\n   - Не чіпай `orders`, `clients`, `payments`, `wishes` (їх я заповню сам).\n   - Онови `savedAt` на поточний час у форматі ISO, щоб програма взяла саме цей файл.\n   Якщо файлу ще немає — спершу відкрий ArtDesk один раз і натисни «Дозволити», щоб він створився.\n\n3. Наприкінці коротко напиши, що додано (скільки програм і папок), і що лишилось незрозумілим (наприклад, файли з випадковими назвами або папки з помилкою синхронізації OneDrive) — нічого з цим не роби, лише перелічи.\n";
+const SHARE_MSG="Привіт. На робочому столі лежить файл artdesk.html — це програма ArtDesk (робочий стіл художника). Будь ласка:\n\n1. Опублікуй цей файл як мій власний артефакт з назвою «ArtDesk» (без змін у коді). Потім задай йому можливості: `desktop: {}`, `dictation: {}` і `ui: {claims: \"all\"}` — у файлі вже є маніфест із дозволом \"full-access\". Дай мені посилання, щоб я встановив його як програму Windows. Зачекай, поки я напишу «ArtDesk встановлено, наповнюй».\n\n2. Після цього заповни ArtDesk тим, що є на комп'ютері. ПРАВИЛО: нічого не переміщуй, не перейменовуй і не видаляй — ні файлів, ні ярликів. Лише додавай посилання в ArtDesk. Без особистих звертань та імен у програмі.\n   Дані ArtDesk — файл `%USERPROFILE%\\ArtDesk\\artdesk-data.json` (JSON). Перед змінами переконайся, що програма ArtDesk закрита, і зроби копію файлу поруч. Що заповнити:\n   - `apps`: програми з робочого столу і меню «Пуск» (ярлики .lnk/.url/.exe): `{id, name, path, group, pin}`. Групи (`group`): draw (Малювання: Krita, ibisPaint, драйвер VEIKK), design (Photoshop, Illustrator, InDesign, Figma), anim (Animate, OBS), chat (Telegram, Discord), web (браузери), games (Steam, Epic, ігри), util (решта). `pin: true` для щоденних: Krita, Photoshop, Illustrator, Figma, Telegram. `id` — будь-який унікальний рядок.\n   - `folders`: папки проєктів: `{id, name, path, pin, color}` — наприклад Робочий стіл\\арти та її підпапки (krita, ilustrator, Adobe Animate 2022, шрифти…), «сайт», «model», «нулп», папки проєктів (САВЦІ ТОМ 1, ГОТ МАНГА, синій птах), якщо знайдеш. `pin: true` для 4–6 головних. `color` — один із #4c9bff, #a98bff, #3ecf8e, #f5c046, #f0506e.\n   - `mine.path`: папка, куди я кидаю малюнки «для себе» (зазвичай робочий стіл, з урахуванням OneDrive).\n   - Не чіпай `orders`, `clients`, `payments`, `wishes` (їх я заповню сам).\n   - Онови `savedAt` на поточний час у форматі ISO, щоб програма взяла саме цей файл.\n   Якщо файлу ще немає — спершу відкрий ArtDesk один раз і натисни «Дозволити», щоб він створився.\n\n3. Наприкінці коротко напиши, що додано (скільки програм і папок), і що лишилось незрозумілим (наприклад, файли з випадковими назвами або папки з помилкою синхронізації OneDrive) — нічого з цим не роби, лише перелічи.";
+const PRISTINE=document.documentElement.outerHTML;
+const ownSource=async()=>{try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('claude-artifacts-manifest'))return t}}catch(e){}return '<!DOCTYPE html>\n'+PRISTINE};
+ACT.share=()=>open('Поділитися ArtDesk',[['Посилання',`<p class="mut" style="margin-top:0">Скопіюй посилання й надішли в Telegram. Людина відкриє його, завантажить інсталятор ArtDesk і встановить у кілька кліків: «Далі», «Далі», «Готово». ArtDesk передається порожнім, без твоїх замовлень, папок і програм.</p>${refShareHtml()}`]],'');
+ACT.shareCopy=()=>navigator.clipboard.writeText(SHARE_MSG).then(()=>toast('Повідомлення скопійовано'),()=>toast('Не вдалося скопіювати'));
+ACT.shareSave=async()=>{if(!needFS())return;try{let desk=join(HOME,'Desktop');for(const c of [join(HOME,'OneDrive','Робочий стіл'),join(HOME,'OneDrive','Desktop'),join(HOME,'Desktop')]){if(await D.fs.exists(c)){desk=c;break}}
+ const dir=join(desk,'ArtDesk для передачі');await D.fs.mkdir(dir,{recursive:true});await D.fs.writeFile(join(dir,'artdesk.html'),withMetas(await ownSource(),R.id||''),'utf8');await D.fs.writeFile(join(dir,'Інструкція ArtDesk.txt'),SHARE_MD.replace(/\n/g,'\r\n'),'utf8');close();toast('Збережено на робочому столі');D.shell.openPath(dir).catch(()=>{})}catch(e){toast('Не вдалося зберегти: '+e.message)}};
+
+const I18N={"фото":"photo","відкрий":"open","Усі":"All","о":"at","Програм в ArtDesk":"Programs in ArtDesk","папок":"folders","Пошук: програма, папка, замовлення": "Search: program, folder, order", "Додати або прибрати розділ": "Add or remove section", "Завершити роботу і зберегти все": "Finish work and save everything", "Програми, проєкти й файли в одному місці.": "Programs, projects and files in one place.", "Наступний крок, записаний минулого разу": "Next step noted last time", "Знайти програми на комп'ютері": "Find programs on this computer", "Тут з'являться файли, які ти відкриваєш через ArtDesk.": "Files you open through ArtDesk will appear here.", "Тут будуть останні малюнки для себе.": "Your latest personal drawings will appear here.", "ArtDesk ще порожній. Почни з пошуку програм і додай папки проєктів. На комп'ютері нічого не переміститься.": "ArtDesk is still empty. Start by finding programs and adding project folders. Nothing on the computer will be moved.", "Файли й ярлики лишаються на своїх місцях.": "Files and shortcuts stay where they are.", "Познач потрібні щодня програми зірочкою.": "Star the programs you use every day.", "Тут будуть твої програми.": "Your programs will appear here.", "Додай папки своїх проєктів.": "Add your project folders.", "Натисни на картку, щоб відкрити замовлення. Картку можна перетягнути в інший етап.": "Click a card to open the order. Drag a card to another stage.", "ArtDesk лише показує папки там, де вони лежать. Нічого не переносить і не перейменовує.": "ArtDesk only shows folders where they are. It never moves or renames anything.", "Познач зірочкою те, що потрібно щодня: воно з'явиться на «Старті».": "Star what you need every day: it will appear on Home.", "Познач зірочкою здану роботу в архіві, і вона з'явиться тут. Картинка береться з першого файлу-зображення, прив'язаного до замовлення.": "Star a finished work in the archive and it appears here. The picture comes from the first image file linked to the order.", "Найкраще для сайту": "Best for the website", "Коротко: що хочеш бачити, що не так, що змінити": "Briefly: what you want, what is wrong, what to change", "Поки порожньо. Пиши коротко, а потім разом розберемо детально.": "Empty for now. Write briefly, we'll go through it in detail later.", "Порожньо. Познач зірочкою роботи в архіві.": "Empty. Star works in the archive.", "Структура ArtDesk (шаблон)": "ArtDesk structure (template)", "Створити ці папки…": "Create these folders…", "Папки створюються лише після кнопки.": "Folders are created only when you press the button.", "Порожній шаблон. Його можна змінити": "An empty template. You can change it", "Програм ще немає.": "No programs yet.", "Знайти на комп'ютері": "Find on the computer", "додати вручну": "add manually", "Замовників ще немає.": "No clients yet.", "Додати першого": "Add the first one", "Тут будуть замовлення з ціною.": "Orders with a price will appear here.", "Тут з'являться здані роботи. Переведи замовлення на етап": "Finished works will appear here. Move an order to the stage", "Дедлайнів немає.": "No deadlines.", "Вибери папку, куди кидаєш малюнки для себе (наприклад, робочий стіл). ArtDesk лише показує їх тут, нічого не переносить.": "Choose the folder where you drop your personal drawings (for example, the desktop). ArtDesk only shows them here and moves nothing.", "Малюнки видно лише у встановленій програмі.": "Drawings are visible only in the installed app.", "Малюнків тут поки немає.": "No drawings here yet.", "Нових малюнків немає.": "No new drawings.", "Архів порожній. Кнопка ▣ на малюнку кладе його сюди (файл лишається на місці).": "The archive is empty. The ▣ button on a drawing puts it here (the file stays where it is).", "Дозволь ArtDesk відкривати твої папки, файли й програми.": "Allow ArtDesk to open your folders, files and programs.", "Він нічого не переносить і не видаляє без твоєї кнопки. Дані зберігаються в папці ArtDesk у твоїй домашній папці.": "It never moves or deletes anything without your click. Data is kept in the ArtDesk folder in your home folder.", "Це перегляд.": "This is a preview.", "Встанови ArtDesk як програму, щоб він відкривав папки, файли й програми і зберігав усе на диску.": "Install ArtDesk as an app so it can open folders, files and programs and save everything to disk.", "Встановити ArtDesk": "Install ArtDesk", "Відкрити програму": "Open the app", "Надсилати анонімний лічильник установок": "Send the anonymous install counter", "Ключ зберігається лише на цьому комп'ютері і не потрапляє у файл для передачі.": "The key stays on this computer and never goes into the shared file.", "Сервер рахує, хто кого запросив. Без реєстрації: передається лише випадковий номер установки й версія ArtDesk.": "The server counts who invited whom. No sign-up: only a random install number and the ArtDesk version are sent.", "Ключ адміністратора (лише для власника)": "Admin key (owner only)", "Номер цієї установки": "This install's number", "Адреса сервера": "Server address", "Реферали й сервер": "Referrals and server", "Твоє посилання-запрошення": "Your invite link", "Скопіювати посилання": "Copy link", "Завантажити цю версію на сервер": "Upload this version to the server", "Іменне запрошення": "Named invite", "Запрошення з лічильником": "Invites with a counter", "Усього в ланцюжку": "Total in the chain", "ArtDesk передається порожнім: без твоїх замовлень, папок і програм. Отримувач встановлює його під своїм акаунтом Claude.": "ArtDesk is shared empty: none of your orders, folders or programs. The recipient installs it under their own Claude account.", "Зберегти для передачі": "Save for sharing", "Скопіювати повідомлення": "Copy message", "Повідомлення для Claude отримувача": "Message for the recipient's Claude", "Перетягни обидва файли в Telegram.": "Drag both files into Telegram.", "Поділитися ArtDesk": "Share ArtDesk", "Поділитися": "Share", "Claude, упорядкуй": "Claude, organize", "Упорядкування робить Claude і лише з твого дозволу.": "Claude does the organizing, and only with your permission.", "Як це працює": "How it works", "Крок 2: потім, лише якщо захочеш": "Step 2: later, only if you want", "Знайти проєкти, папки й файли": "Find projects, folders and files", "Показати їх у розділах ArtDesk": "Show them in ArtDesk sections", "Показати програми з робочого столу по групах": "Show desktop programs by group", "Прибрати зайві ярлики з робочого столу": "Remove extra shortcuts from the desktop", "Перенести файли в папки замовлень і дати їм зрозумілі назви": "Move files into order folders and give them clear names", "Зібрати версії +, ++, +++ в історію версій": "Collect versions +, ++, +++ into a version history", "Уже зараз сам": "Already available", "Зрозуміло": "Got it", "Знайти програми": "Find programs", "Завершити роботу": "Finish work", "Підсумок дня": "Day summary", "Що зробив сьогодні (для себе)": "What I did today (for myself)", "Завтра першим": "First thing tomorrow", "Ще попрацюю": "Keep working", "Зберегти все": "Save everything", "Замовлень змінено сьогодні": "Orders changed today", "Оплат записано": "Payments recorded", "Дані збережено у файл": "Data saved to file", "Дані лише в цьому вікні": "Data only in this window", "Лише в цьому вікні": "Only in this window", "Помилка збереження": "Save error", "Збережено": "Saved", "Усе збережено": "All saved", "усе збережено": "all saved", "не збережено на диск": "not saved to disk", "Усе в одному місці": "All in one place", "Розділи меню": "Menu sections", "показати, сховати, додати свої, змінити порядок": "show, hide, add your own, reorder", "Етапи, типи робіт, способи оплати": "Stages, work types, payment methods", "Групи програм": "Program groups", "Шаблони замовлень": "Order templates", "готові заготовки для нових проєктів": "ready-made starters for new projects", "Папка «Для себе»": "\"For myself\" folder", "Шаблон структури папок": "Folder structure template", "які папки створює ArtDesk": "which folders ArtDesk creates", "Скріншоти голосом": "Voice screenshots", "куди зберігати й ефект": "where to save and effect", "Збереження й резервні копії": "Saving and backups", "Папка з даними": "Data folder", "не налаштовано": "not set up", "збереження, дані": "saving, data", "Налаштування": "Settings", "Мова": "Language", "Найближчі дедлайни": "Upcoming deadlines", "Усі замовлення": "All orders", "Швидкий запуск": "Quick launch", "Усі програми": "All programs", "Проєкти й папки": "Projects and folders", "Останні файли": "Recent files", "Для себе: нове": "For myself: new", "Упорядкування": "Organizing", "Замовлення в роботі": "Orders in progress", "папок і проєктів": "folders and projects", "програм": "programs", "в роботі": "in progress", "Додати папку": "Add folder", "Додати програму": "Add program", "Швидкий ескіз": "Quick sketch", "Нове замовлення": "New order", "Записати оплату": "Record payment", "Етапи й типи…": "Stages and types…", "Шаблони": "Templates", "Новий шаблон": "New template", "Зберегти як шаблон": "Save as template", "Як шаблон": "As template", "Зберегти шаблон": "Save template", "Назва шаблону": "Template name", "Що взяти": "What to include", "Підпапки для папки замовлення (кожна з нового рядка)": "Subfolders for the order folder (one per line)", "Підпапки замовлення": "Order subfolders", "Нові замовлення з цього шаблону одразу отримають ці дані. Усе можна змінити.": "New orders from this template get this data right away. Everything can be changed.", "Шаблонів ще немає. Відкрий будь-яке замовлення (і з архіву) і натисни «Як шаблон», або створи новий тут.": "No templates yet. Open any order (archive too) and press \"As template\", or create one here.", "З шаблону": "From template", "без шаблону": "no template", "Створити папку замовлення": "Create order folder", "Папку створено": "Folder created", "Що треба зробити": "What needs to be done", "Напр.: Маскот для кав'ярні": "E.g.: Mascot for a café", "Замовник": "Client", "Дедлайн": "Deadline", "Тип": "Type", "Програма": "Program", "Ціна, ₴": "Price, ₴", "Як платить": "How they pay", "Нотатка, правки від замовника": "Notes, client's corrections", "Свій варіант…": "Custom option…", "Напиши свій варіант": "Type your own option", "вибрати": "choose", "Основне": "Main", "Файли й папки замовлення": "Order files and folders", "ArtDesk лише запам'ятовує, де лежать файли. Нічого не переносить.": "ArtDesk only remembers where files are. It moves nothing.", "Поки нічого. Додай файли чи папку замовлення: вони лишаться там, де лежать.": "Nothing yet. Add files or the order folder: they stay where they are.", "Прибрати зі списку (файл лишиться на місці)": "Remove from the list (the file stays)", "Оплата": "Payment", "Оплачено": "Paid", "Ще винні": "Still owed", "нічого": "nothing", "Надходження": "Payments received", "Ще не було.": "None yet.", "Видалити оплату": "Delete payment", "Видалити": "Delete", "Точно видалити?": "Really delete?", "Зберегти": "Save", "Скасувати": "Cancel", "Закрити": "Close", "Назад": "Back", "Готово": "Done", "Відкрити": "Open", "Створити": "Create", "Додати": "Add", "Змінити": "Change", "Прибрати": "Remove", "Перейменувати": "Rename", "Новий замовник": "New client", "Ім'я або назва": "Name", "Нотатка": "Note", "Що любить, як надсилає правки": "What they like, how they send corrections", "Чат у Telegram": "Telegram chat", "Замовлень": "Orders", "Ще немає.": "None yet.", "без замовника": "no client", "Мої папки": "My folders", "Ще немає папок.": "No folders yet.", "Відкрити в Провіднику": "Open in Explorer", "Відкрити папку": "Open folder", "Показати в папці": "Show in folder", "Показати в Провіднику": "Show in Explorer", "Папку не знайдено": "Folder not found", "Порожня папка.": "Empty folder.", "Завантажую…": "Loading…", "Вміст": "Contents", "Як показувати": "Display name", "Колір": "Color", "Шлях": "Path", "Шаблон структури": "Structure template", "Кожен рядок — папка. Два пробіли на початку — папка всередині попередньої.": "Each line is a folder. Two leading spaces put it inside the previous one.", "Як було": "Reset", "Створити папки": "Create folders", "Створю порожні папки в": "I'll create empty folders in", "Наявні папки й файли не чіпаю, нічого не переношу.": "Existing folders and files are untouched, nothing is moved.", "Групи…": "Groups…", "Порожньо.": "Empty.", "На Старті": "On Home", "Файл програми або ярлик": "Program file or shortcut", "Вибрати…": "Choose…", "Назва": "Name", "Група": "Group", "Показувати на «Старті»": "Show on Home", "Відкривати кнопкою «Швидкий ескіз»": "Open with the \"Quick sketch\" button", "Видалення звідси прибирає програму лише з ArtDesk. На комп'ютері нічого не зміниться.": "Removing here only takes the program out of ArtDesk. Nothing changes on the computer.", "Програми з видаленої групи переїдуть у першу групу.": "Programs from a deleted group move to the first group.", "Знайдено": "Found", "Шукаю ярлики на робочому столі та в меню «Пуск»…": "Looking for shortcuts on the desktop and in the Start menu…", "Познач, що додати в ArtDesk. Ярлики лишаються там, де є.": "Tick what to add to ArtDesk. Shortcuts stay where they are.", "Додати позначені": "Add selected", "Нових програм не знайдено.": "No new programs found.", "Малювання": "Drawing", "Дизайн": "Design", "Анімація і відео": "Animation and video", "Спілкування": "Communication", "Інтернет": "Internet", "Ігри": "Games", "Утиліти": "Utilities", "Отримано за": "Received in", "Ще винні замовники": "Clients still owe", "Замовлення": "Orders", "Ціна": "Price", "Винні": "Owed", "За яке замовлення": "For which order", "Сума, ₴": "Amount, ₴", "Дата": "Date", "Примітка": "Note", "передоплата, Monobank…": "prepayment, Monobank…", "Записати": "Record", "Решта в архіві": "More in the archive", "зображення": "image", "немає картинки": "no picture", "У портфоліо": "To portfolio", "Прибрати з портфоліо": "Remove from portfolio", "Нові": "New", "Архів": "Archive", "Змінити папку": "Change folder", "Вибрати папку": "Choose folder", "Новий малюнок": "New drawing", "Папка": "Folder", "Скопіювати всі": "Copy all", "Хочу": "Want", "Не так": "Wrong", "Записів": "Entries", "ще не розібрано": "not reviewed yet", "розібрано": "reviewed", "Розібрано": "Reviewed", "Повернути": "Restore", "Записано": "Saved", "Побажання записано": "Wish saved", "Розділи": "Sections", "Зніми позначку, щоб сховати розділ. Свої розділи можна перейменувати й видалити.": "Untick to hide a section. Your own sections can be renamed and deleted.", "Додати розділ": "Add section", "Свій розділ: назва": "Your own section: name", "Вище": "Up", "Нижче": "Down", "Видалити розділ": "Delete section", "домашні завдання, дедлайни курсу": "homework, course deadlines", "моделі, кольори, пози": "models, colors, poses", "картинки-натхнення": "inspiration images", "папка зі шрифтами": "fonts folder", "Навчання": "Studies", "Персонажі": "Characters", "Референси": "References", "Шрифти": "Fonts", "Додати файл чи папку": "Add file or folder", "Нотатки": "Notes", "Що завгодно: плани, списки, ідеї": "Anything: plans, lists, ideas", "Етапи й типи": "Stages and types", "Етапи": "Stages", "Порядок зліва направо. Останній з позначкою «здано» відправляє роботу в архів.": "Order from left to right. The one marked \"done\" sends work to the archive.", "Етап": "Stage", "Типи робіт": "Work types", "Як платять": "Payment methods", "Варіант": "Option", "здано": "done", "Де зберігаються дані": "Where data is stored", "Збереження": "Saving", "Усе зберігається само": "Everything saves itself", "Після кожної зміни в": "After every change to", "Резервні копії": "Backups", "Кнопка «Завершити роботу» щодня кладе копію в папку «копії» поруч. Останню зроблено": "\"Finish work\" puts a daily copy into the \"копії\" folder next to it. Last one made", "ще ні": "not yet", "Показати файл": "Show file", "Зробити копію зараз": "Make a copy now", "Скріншоти": "Screenshots", "Куди зберігати": "Where to save", "Зображення\\ArtDesk скріни (за замовчуванням)": "Pictures\\ArtDesk screenshots (default)", "Ефект": "Effect", "Рамка з градієнтом і тінню": "Gradient frame with shadow", "Без ефекту": "No effect", "Спробувати": "Try it", "Команда": "Command", "Голосова команда": "Voice command", "Слухаю…": "Listening…", "Голосом: натисни Win+H у полі й говори.": "By voice: press Win+H in the field and speak.", "Команди: «фото», «telegram», «відкрий krita», «папка арти», «нове замовлення», «ескіз», «побажання …», «зберегти», назва розділу.": "Commands: \"photo\", \"telegram\", \"open krita\", \"folder art\", \"new order\", \"sketch\", \"wish …\", \"save\", a section name.", "Скріншот збережено": "Screenshot saved", "Скріншот у буфері. У Telegram відкрий чат і натисни Ctrl+V.": "Screenshot is in the clipboard. Open a chat in Telegram and press Ctrl+V.", "Не зрозумів": "Didn't understand", "Вибрати на комп'ютері": "Choose on the computer", "Звідки почати": "Where to start", "Або встав шлях": "Or paste a path", "Перейти": "Go", "Вгору": "Up", "Вибрати цю папку": "Choose this folder", "Робочий стіл": "Desktop", "Документи": "Documents", "Завантаження": "Downloads", "Зображення": "Pictures", "Відео": "Videos", "Домашня папка": "Home folder", "Диск": "Drive", "Не відкривається": "Can't open", "Нічого не знайдено": "Nothing found", "сьогодні": "today", "завтра": "tomorrow", "прострочено": "overdue", "без дати": "no date", "до ": "by ", "дн.": "d.", "Ідея": "Idea", "Ескіз": "Sketch", "Робота": "Work", "Правки": "Revisions", "Здано": "Done", "Маскот": "Mascot", "Логотип": "Logo", "Комікс": "Comic", "Обкладинка": "Cover", "Брендинг": "Branding", "Стікери": "Stickers", "Анімація": "Animation", "Візитка": "Business card", "Інше": "Other", "Передоплата 50%": "50% prepayment", "Повна передоплата": "Full prepayment", "Частинами": "In parts", "Після здачі": "After delivery", "Після ескізу 50%": "50% after sketch", "Одразу повністю": "Full upfront", "Реферали": "Referrals", "Хто": "Who", "Встановив": "Installed", "Активний": "Active", "Кліків": "Clicks", "Напряму": "Direct", "Підписати": "Label", "Дерево": "Tree", "Посилання": "Link", "Файлом": "As a file", "Кому (ім'я)": "To whom (name)", "Скопійовано": "Copied", "Старт": "Home", "Для себе": "For myself", "малюнки не на замовлення": "drawings not for orders", "Файли": "Files", "папки й структура": "folders and structure", "Програми": "Programs", "усе для запуску по групах": "everything to launch, by group", "за етапами": "by stage", "Замовники": "Clients", "усі контакти": "all contacts", "Оплати": "Payments", "картка, гривні": "card, hryvnia", "усе здане": "everything delivered", "Портфоліо": "Portfolio", "добірка для сайту": "selection for the website", "Побажання": "Wishes", "що додати чи змінити в ArtDesk": "what to add or change in ArtDesk", "Неділя": "Sunday", "Понеділок": "Monday", "Вівторок": "Tuesday", "Середа": "Wednesday", "Четвер": "Thursday", "П'ятниця": "Friday", "Субота": "Saturday", "січня": "January", "лютого": "February", "березня": "March", "квітня": "April", "травня": "May", "червня": "June", "липня": "July", "серпня": "August", "вересня": "September", "жовтня": "October", "листопада": "November", "грудня": "December", "січень": "January", "лютий": "February", "березень": "March", "квітень": "April", "травень": "May", "червень": "June", "липень": "July", "серпень": "August", "вересень": "September", "жовтень": "October", "листопад": "November", "грудень": "December", "рік": "year", "Нове": "New", "Ім'я": "Name"};
+const I18N_RE=new RegExp('(?<![\\p{L}])('+Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
+const CYR=/[А-ЯҐЄІЇа-яґєії]/;
+const tr=t=>t.replace(I18N_RE,m=>I18N[m]);
+let LANG='uk',i18nBusy=false;
+const NT='.n,.t,.app-b,.crumbs,.tgm,[data-nt]';
+const trNode=n=>{if(n.nodeType==3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest(NT))return;if(n.__en!=null&&n.nodeValue===n.__en)return;if(CYR.test(n.nodeValue)){const t=tr(n.nodeValue);if(t!=n.nodeValue){n.__ua=n.nodeValue;n.__en=t;n.nodeValue=t}}return}
+ if(n.nodeType!=1)return;for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&CYR.test(v)){const t=tr(v);if(t!=v){n.setAttribute('data-ua-'+a,v);n.setAttribute(a,t)}}}
+ for(const c of n.childNodes)trNode(c)};
+const untrNode=n=>{if(n.nodeType==3){if(n.__ua!=null){if(n.nodeValue===n.__en)n.nodeValue=n.__ua;delete n.__ua;delete n.__en}return}if(n.nodeType!=1)return;for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute('data-ua-'+a);if(v!=null){n.setAttribute(a,v);n.removeAttribute('data-ua-'+a)}}for(const c of n.childNodes)untrNode(c)};
+const i18nMO=new MutationObserver(ms=>{if(LANG!='en'||i18nBusy)return;i18nBusy=true;try{for(const m of ms){if(m.type=='characterData')trNode(m.target);else if(m.type=='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&CYR.test(v))trNode(m.target)}else m.addedNodes.forEach(trNode)}}finally{i18nBusy=false}});
+i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
+
+/* ---------- referrals ---------- */
+const APP_V='1.1.1';
+const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
+const R={id:'',key:'',state:{}};
+const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));
+const rfile=n=>join(DATA_DIR,n);
+const http=async(method,path,body,auth)=>{const base=srv();if(!base||!/^https:\/\//.test(base))throw new Error('немає адреси сервера');const dir=join(DATA_DIR,'tools');await D.fs.mkdir(dir,{recursive:true});
+ const bf=join(dir,'req.json'),hf=join(dir,'hdr.txt');let args=`-s -m 25 -w "\\n%{http_code}" -X ${method} -H "Content-Type: application/json"`;
+ if(body!=null){await D.fs.writeFile(bf,typeof body=='string'?body:JSON.stringify(body),'utf8');args+=` --data-binary "@${bf}"`}
+ if(auth){await D.fs.writeFile(hf,'Authorization: Bearer '+R.key,'utf8');args+=` -H "@${hf}"`}
+ try{const r=await D.childProcess.exec(`curl.exe ${args} "${base}${path}"`,{timeout:40000});const out=(r.stdout||'').trim();const i=out.lastIndexOf('\n');const code=+out.slice(i+1);let j=null;try{j=JSON.parse(out.slice(0,i))}catch(e){}if(!code)throw new Error((r.stderr||'немає звʼязку').split('\n')[0]);return{code,j}}
+ finally{if(auth)D.fs.writeFile(hf,'','utf8').catch(()=>{})}};
+const refInit=async()=>{try{const f=rfile('install_id.txt');if(await D.fs.exists(f))R.id=(await D.fs.readFile(f,'utf8')).trim();if(!/^[a-zA-Z0-9-]{8,64}$/.test(R.id)){R.id=crypto.randomUUID();await D.fs.writeFile(f,R.id,'utf8')}
+ try{R.key=(await D.fs.readFile(rfile('admin_key.txt'),'utf8')).trim()}catch(e){if(R.key)D.fs.writeFile(rfile('admin_key.txt'),R.key,'utf8').catch(()=>{})}
+ try{R.state=JSON.parse(await D.fs.readFile(rfile('ref_state.json'),'utf8'))}catch(e){R.state={}}
+ if(!srv()||S.ref?.counter===false)return;
+ if(!R.state.lastPing||Date.now()-R.state.lastPing>23*3600e3){const r=await http('POST','/ping',{id:R.id,v:APP_V});if(r.code<300)R.state.lastPing=Date.now()}
+ const ref=metaOf('ref');if(ref&&ref!=R.id&&!R.state.claimed&&(R.state.tries||0)<10){R.state.tries=(R.state.tries||0)+1;const r=await http('POST','/claim',{id:R.id,ref});if(r.code<300)R.state.claimed=true}
+ await D.fs.writeFile(rfile('ref_state.json'),JSON.stringify(R.state),'utf8')}catch(e){console.warn('ref',e.message)}};
+const inviteLink=id=>srv()+'/go?ref='+encodeURIComponent(id||R.id);
+const withMetas=(html,ref)=>{html=html.replace(/<meta name="artdesk-(ref|server)"[^>]*>/g,'');const m=(srv()?`<meta name="artdesk-server" content="${esc(srv())}">`:'')+(ref?`<meta name="artdesk-ref" content="${esc(ref)}">`:'');return html.replace(/<title>/i,m+'<title>')};
+ACT.refCopy=b=>navigator.clipboard.writeText(`Спробуй ArtDesk — робочий стіл художника: програми, проєкти, замовлення й оплати в одному вікні.\n${b.dataset.link}`).then(()=>{toast('Посилання скопійовано. Встав у Telegram.');},()=>toast('Не вдалося скопіювати'));
+const refPush=async()=>{try{const html=withMetas(await ownSource(),'').replace(/<meta name="artdesk-server"[^>]*>/,'');const r=await http('POST','/upload',html,true);if(r.code>=300)console.warn('upload',r.code)}catch(e){console.warn('upload',e.message)}};
+ACT.refNamed=async()=>{const n=$('refName').value.trim();if(!n){toast('Напиши ім\'я');return}try{const id=crypto.randomUUID();const r=await http('POST','/label',{id,label:n,parent:R.id},true);if(r.code>=300)throw new Error('сервер відповів '+r.code);const link=inviteLink(id);$('refOut').innerHTML=`<div class="in" style="font-size:13px;overflow-wrap:anywhere">${esc(link)}</div><button class="btn b-blue sm" style="margin-top:8px" data-act="refCopy" data-link="${esc(link)}">Скопіювати для ${esc(n)}</button>`}catch(e){toast('Не вийшло: '+e.message)}};
+const fmtD=ms=>{if(!ms)return '—';const d=new Date(ms);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`};
+ACT.refTree=async()=>{open('Реферали',[['Дерево','<div class="mut">Завантажую…</div>']],`<button class="btn b-line" data-act="share">Назад</button>`);try{const r=await http('GET','/referrals?id='+encodeURIComponent(R.id),null,true);if(r.code>=300||!r.j)throw new Error('сервер відповів '+r.code);
+ const rows=[];const walk=(n,d,root)=>{rows.push([n,d,root]);(n.children||[]).forEach(c=>walk(c,d+1,false))};walk(r.j.tree,0,true);
+ const nm=(n,root)=>n.label||(root?'Я':n.seq?'№'+n.seq:'анонімний ('+String(n.id).slice(0,8)+'…)');
+ $('pB').innerHTML=`<div class="row" style="grid-template-columns:minmax(0,1.6fr) 62px 62px 44px 44px;color:var(--mut);font-size:11px;padding:6px 4px"><span>Хто</span><span>Встановив</span><span>Активний</span><span>Кліків</span><span>Напряму</span></div>`+rows.map(([n,d,root])=>`<div class="row" style="grid-template-columns:minmax(0,1.6fr) 62px 62px 44px 44px;font-size:13px;padding:8px 4px"><span style="padding-left:${d*14}px;display:flex;gap:6px;align-items:center"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm(n,root))}</span>${root?'':`<button class="x-del" data-reflabel="${esc(n.id)}" title="Підписати">✎</button>`}</span><span class="mut">${fmtD(n.first_seen)}</span><span class="mut">${fmtD(n.last_seen)}</span><span>${n.clicks||0}</span><span>${n.direct_installs||0}</span></div>`).join('')+`<div class="note">Усього в ланцюжку: ${r.j.total_downline||0}</div>`}catch(e){$('pB').innerHTML=`<div class="card warn"><div class="t">Не вдалося</div><div class="mut">${esc(e.message)}</div></div>`}};
+const refLabel=async(id,el)=>{const row=el.parentNode;row.innerHTML=`<input class="in" style="padding:4px 8px;font-size:13px" placeholder="Ім'я"><button class="x-del" title="Зберегти">✓</button>`;const i=row.querySelector('input');i.focus();const go=async()=>{try{await http('POST','/label',{id,label:i.value.trim()},true);ACT.refTree()}catch(e){toast(e.message)}};row.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}};
+ACT.refUpload=async()=>{try{const html=withMetas(await ownSource(),'').replace(/<meta name="artdesk-server"[^>]*>/,'');const dir=join(DATA_DIR,'tools');await D.fs.mkdir(dir,{recursive:true});const r=await http('POST','/upload',html,true);if(r.code>=300)throw new Error('сервер відповів '+r.code);toast('ArtDesk завантажено на сервер. Посилання-запрошення віддаватимуть цю версію.')}catch(e){toast('Не вийшло: '+e.message)}};
+ACT.refSettings=()=>open('Реферали й сервер',[['Сервер',`<p class="mut" style="margin-top:0">Сервер рахує, хто кого запросив. Без реєстрації: передається лише випадковий номер установки й версія ArtDesk.</p><div class="lbl">Адреса сервера</div><input class="in" id="rUrl" value="${esc(S.ref?.url||metaOf('server'))}" placeholder="https://artdesk-ref.shahed-counter.workers.dev"><label class="chk" style="border:0;margin-top:8px"><input type="checkbox" id="rCnt" ${S.ref?.counter===false?'':'checked'}>Надсилати анонімний лічильник установок</label><div class="lbl">Ключ адміністратора (лише для власника)</div><input class="in" id="rKey" type="password" value="${esc(R.key)}" placeholder="не обовʼязково"><div class="mut" style="margin-top:6px">Ключ зберігається лише на цьому комп'ютері і не потрапляє у файл для передачі.</div><div class="lbl">Номер цієї установки</div><div class="in mut" style="font-size:12px;overflow-wrap:anywhere">${esc(R.id||'зʼявиться після «Дозволити»')}</div>`]],`<button class="btn b-blue" data-act="refSave">✓ Зберегти</button>`);
+ACT.refSave=async()=>{S.ref={url:$('rUrl').value.trim().replace(/\/+$/,''),counter:$('rCnt').checked};R.key=$('rKey').value.trim();markDirty();if(FS){try{await D.fs.writeFile(rfile('admin_key.txt'),R.key,'utf8')}catch(e){}}close();toast('Збережено');if(FS&&srv()){R.state.lastPing=0;refInit()}};
+const refShareHtml=()=>FS&&!R.id?`<div class="mut" style="font-size:13px">Посилання зʼявиться після кнопки «Дозволити» вгорі.</div>`:!srv()?`<div class="lbl">Запрошення з лічильником</div><div class="mut" style="font-size:13px">Щоб рахувати, хто кого запросив, у «Налаштуваннях» → «Реферали й сервер» вкажи адресу сервера.</div>`:`<div class="lbl">Твоє посилання-запрошення</div><div class="in" style="font-size:13px;overflow-wrap:anywhere">${esc(inviteLink())}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn b-blue sm" data-act="refCopy" data-link="${esc(inviteLink())}">Скопіювати посилання</button>${R.key?'<button class="btn b-line sm" data-act="refTree">Реферали</button>':''}</div>${R.key?`<div class="lbl">Іменне запрошення</div><div class="ed"><input class="in" id="refName" placeholder="Кому (імʼя)"><button class="btn b-line" data-act="refNamed">Створити</button></div><div id="refOut"></div>`:''}`;
+
+/* ---------- screenshots & voice commands ---------- */
+const PS_SHOT=`param($out)
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+try{Add-Type -TypeDefinition 'using System.Runtime.InteropServices;public class ADpi{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();}';[ADpi]::SetProcessDPIAware()|Out-Null}catch{}
+$b=[System.Windows.Forms.SystemInformation]::VirtualScreen
+$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height
+$g=[System.Drawing.Graphics]::FromImage($bmp)
+$g.CopyFromScreen($b.Left,$b.Top,0,0,$bmp.Size)
+$bmp.Save($out,[System.Drawing.Imaging.ImageFormat]::Png)`;
+const PS_CLIP=`param($p)
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$i=[System.Drawing.Image]::FromFile($p)
+[System.Windows.Forms.Clipboard]::SetImage($i)`;
+const ps=async(name,body,args)=>{const dir=join(DATA_DIR,'tools');await D.fs.mkdir(dir,{recursive:true});const f=join(dir,name);await D.fs.writeFile(f,'﻿'+body,'utf8');const r=await D.childProcess.exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${f}" ${args.map(a=>`"${a}"`).join(' ')}`,{timeout:30000});if(r.code)throw new Error((r.stderr||'').split('\n')[0]||'помилка');return r};
+const shotDir=async()=>{if(S.shot?.path)return S.shot.path;for(const c of [join(HOME,'OneDrive','Зображення'),join(HOME,'OneDrive','Pictures'),join(HOME,'Pictures')]){try{if(await D.fs.exists(c))return join(c,'ArtDesk скріни')}catch(e){}}return join(DATA_DIR,'скріни')};
+const applyEffect=async(path)=>{const eff=S.shot?.effect||'frame';if(eff=='none')return;const b64=await D.fs.readFile(path,'base64');const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/png;base64,'+b64});
+ const pad=Math.round(img.width*.04),W=img.width+pad*2,H=img.height+pad*2,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1f2a3d');gr.addColorStop(.55,'#4c9bff');gr.addColorStop(1,'#a98bff');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ const r=Math.round(pad*.45);x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=pad*.6;x.shadowOffsetY=pad*.15;x.beginPath();x.roundRect(pad,pad,img.width,img.height,r);x.fillStyle='#000';x.fill();x.restore();
+ x.save();x.beginPath();x.roundRect(pad,pad,img.width,img.height,r);x.clip();x.drawImage(img,pad,pad);x.restore();
+ const out=c.toDataURL('image/png').split(',')[1];await D.fs.writeFile(path,out,'base64')};
+const takeShot=async()=>{if(!needFS())return null;const dir=await shotDir();await D.fs.mkdir(dir,{recursive:true});const d=new Date();const f=join(dir,`скрін ${today()} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.png`);
+ vcShow(false);await D.window.hide().catch(()=>{});await new Promise(r=>setTimeout(r,700));
+ try{await ps('shot.ps1',PS_SHOT,[f])}finally{await D.window.show().catch(()=>{})}
+ await applyEffect(f);S.recent=[{path:f,label:baseName(f),at:new Date().toISOString()},...(S.recent||[])].slice(0,12);markDirty();return f};
+ACT.cmdPhoto=async()=>{try{const f=await takeShot();if(f){toast('Скріншот збережено: '+baseName(f));drawView()}}catch(e){toast('Скріншот не вийшов: '+e.message)}};
+ACT.cmdTelegram=async()=>{try{const f=await takeShot();if(!f)return;await ps('clip.ps1',PS_CLIP,[f]);const tg=S.apps.find(a=>/telegram/i.test(a.name));if(tg)await openPath(tg.path);else await D.childProcess.exec('start "" "tg://"');toast('Скріншот у буфері. У Telegram відкрий чат і натисни Ctrl+V.')}catch(e){toast('Не вийшло: '+e.message)}};
+const norm=t=>String(t||'').toLowerCase().replace(/[.,!?«»"']/g,' ').replace(/\s+/g,' ').trim();
+const findThing=q=>{q=norm(q);if(!q)return null;const sc=n=>{n=norm(n);return n==q?3:n.startsWith(q)||q.startsWith(n)?2:n.includes(q)||q.includes(n)?1:0};let best=null,bs=0;
+ for(const a of S.apps){const v=sc(a.name);if(v>bs){bs=v;best={kind:'app',x:a}}}for(const f of S.folders){const v=sc(f.name);if(v>bs){bs=v;best={kind:'folder',x:f}}}
+ for(const m of menuItems()){const v=sc(m.name)+(norm(m.name)==q?1:0);if(v>bs){bs=v;best={kind:'go',x:m}}}for(const o of S.orders){const v=sc(o.name)*.9;if(v>bs){bs=v;best={kind:'order',x:o}}}return best};
+const CMD_HELP='Команди: «фото», «telegram», «відкрий krita», «папка арти», «нове замовлення», «ескіз», «побажання …», «зберегти», назва розділу.';
+const runCmd=t=>{const q=norm(t);if(!q)return;let m;
+ if(/^(фото|скрін|скріншот|знімок|photo|screenshot|shot)(\s|$)/.test(q))return ACT.cmdPhoto();
+ if(/(телеграм|телеграмм|telegram)/.test(q))return ACT.cmdTelegram();
+ if(/^(нове замовлення|new order)/.test(q)){go('orders');return orderPanel()}
+ if(/^(ескіз|скетч|малювати|sketch|draw)/.test(q))return ACT.sketch();
+ if(/^(зберег|заверш|save|finish)/.test(q))return ACT.endDay();
+ if(/^(допомога|help|команди)/.test(q))return toast(CMD_HELP);
+ if(m=q.match(/^(побажання|wish)\s+(.+)/)){S.wishes.push({id:uid(),kind:'want',text:t.trim().replace(/^\S+\s+/,''),at:new Date().toISOString(),done:false});markDirty();if(cur=='wish')drawWish();return toast('Побажання записано')}
+ const rest=q.replace(/^(відкрий|відкрити|запусти|запустити|покажи|перейди в|перейди на|перейди|папка|програма|розділ|open|launch|go to|show)\s+/,'');
+ const r=findThing(rest);if(!r)return toast('Не зрозумів: «'+t+'». '+CMD_HELP);
+ if(r.kind=='app'){launchApp(r.x.id);return toast('Відкриваю '+r.x.name)}if(r.kind=='folder')return openPath(r.x.path);if(r.kind=='go'){close();return go(r.x.id)}if(r.kind=='order'){go('orders');return orderPanel(r.x.id)}};
+let DICT=null,dictOn=false;
+const vcShow=on=>{$('vc').hidden=!on;if(on){$('vcHelp').textContent=CMD_HELP+(DICT?'':' Голосом: натисни Win+H у полі й говори.');setTimeout(()=>$('vcIn').focus({preventScroll:true}),50)}};
+ACT.vcClose=()=>{vcShow(false);if(dictOn)DICT.stop().catch(()=>{})};
+ACT.vcRun=()=>{const t=$('vcIn').value;$('vcIn').value='';vcShow(false);runCmd(t)};
+ACT.mic=()=>{if(DICT){if(dictOn){DICT.stop().catch(()=>{});return}vcShow(true);$('vcIn').value='';$('vcLive').textContent='Слухаю…';DICT.start().catch(e=>{$('vcLive').textContent=e.code=='not_granted'?'Мікрофон не дозволено. Можна написати команду.':'Голос зараз недоступний. Напиши команду.'});return}
+ vcShow($('vc').hidden)};
+const initDict=async()=>{try{DICT=await window.claude?.use?.('dictation')}catch(e){DICT=null}if(!DICT)return;
+ DICT.onPartial(({text})=>{$('vcLive').textContent=text||'Слухаю…'});
+ DICT.onFinal(({text})=>{const t=text.trim();if(!t)return;$('vcLive').textContent=t;DICT.stop().catch(()=>{});setTimeout(()=>{vcShow(false);runCmd(t)},300)});
+ DICT.onState(({state,reason})=>{dictOn=state!='idle';$('micb').classList.toggle('on',dictOn);if(state=='idle'&&reason=='unavailable')DICT=null})};
+ACT.shotSettings=()=>{open('Скріншоти',[['Скріншоти',`<div class="lbl">Куди зберігати<button data-act="shotPick">Вибрати…</button></div><div class="in mut" id="shotP" style="font-size:13px">${esc(S.shot?.path||'Зображення\\ArtDesk скріни (за замовчуванням)')}</div><div class="lbl">Ефект</div><select class="in" id="shotE">${opt([['frame','Рамка з градієнтом і тінню'],['none','Без ефекту']],S.shot?.effect||'frame')}</select>`]],`<button class="btn b-line" data-act="cmdPhotoTest">Спробувати</button><button class="btn b-blue" data-act="saveShot">✓ Зберегти</button>`)};
+ACT.shotPick=()=>pick({dirs:true,title:'Папка для скріншотів'},p=>{S.shot={...(S.shot||{}),path:p};$('shotP').textContent=p;markDirty()});
+ACT.saveShot=()=>{S.shot={...(S.shot||{}),effect:$('shotE').value};markDirty();close();toast('Збережено')};
+ACT.cmdPhotoTest=()=>{ACT.saveShot();ACT.cmdPhoto()};
+
+/* ---------- wishes ---------- */
+const WK=[["want","Хочу","#3ecf8e"],["bad","Не так","#f0506e"],["change","Змінити","#f5c046"]];let wKind='want';
+const drawWish=()=>{$('wKinds').innerHTML=WK.map(k=>`<button class="${k[0]==wKind?'on':''}" data-wk="${k[0]}">${k[1]}</button>`).join('');
+ const L=[...S.wishes].sort((a,b)=>(a.done-b.done)||b.at.localeCompare(a.at));$('wCount').textContent=L.length?`Записів: ${L.length}, ще не розібрано: ${L.filter(w=>!w.done).length}`:'';
+ $('wList').innerHTML=L.length?L.map(w=>{const k=WK.find(x=>x[0]==w.kind)||WK[0];return `<div class="li" style="${w.done?'opacity:.5':''}"><span class="tg" style="color:${k[2]};background:${k[2]}22">${k[1]}</span><div class="t"><div style="white-space:normal">${esc(w.text)}</div><div class="mut">${esc(dd(w.at.slice(0,10)))}.${w.at.slice(0,4)}${w.done?' · розібрано':''}</div></div><button class="x-del" data-wdone="${w.id}" title="${w.done?'Повернути':'Розібрано'}">${w.done?'↩':'✓'}</button><button class="x-del" data-wdel="${w.id}" title="Видалити">✕</button></div>`}).join(''):'<div class="empty" style="margin:12px 0">Поки порожньо. Пиши коротко, а потім разом розберемо детально.</div>'};
+ACT.wishAdd=()=>{const t=$('wText').value.trim();if(!t)return;S.wishes.push({id:uid(),kind:wKind,text:t,at:new Date().toISOString(),done:false});$('wText').value='';markDirty();drawWish();toast('Записано')};
+ACT.wishCopy=()=>{const L=S.wishes.filter(w=>!w.done);if(!L.length){toast('Немає нерозібраних побажань');return}const txt='Побажання до ArtDesk:\n'+L.map(w=>`- [${(WK.find(x=>x[0]==w.kind)||WK[0])[1]}] ${w.text} (${dd(w.at.slice(0,10))})`).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Скопійовано. Можна вставити в Telegram чи лист.'),()=>toast('Не вдалося скопіювати'))};
+
+/* ---------- custom sections ---------- */
+const drawCustom=()=>{const s=S.sections.find(x=>x.id==cur);if(!s)return;$('cTitle').innerHTML=`${esc(s.name)}<span class="sp"></span><button data-act="linkSec">+ Додати файл чи папку</button>`;
+ $('cBody').innerHTML=`${linksHtml(s.links,'s')}<div class="lbl">Нотатки</div><textarea class="in" id="secNote" style="min-height:140px" placeholder="Що завгодно: плани, списки, ідеї">${esc(s.note||'')}</textarea>`};
+ACT.linkSec=()=>{if(!needFS())return;const s=S.sections.find(x=>x.id==cur);pick({title:'Додати в «'+s.name+'»',any:true},p=>{(s.links=s.links||[]).push({path:p});markDirty();drawCustom()})};
+ACT.menuEdit=()=>{const rows=S.menu.map(m=>{const b=BUILTIN[m.id];const s=S.sections.find(x=>x.id==m.id);if(!b&&!s)return '';return `<div class="ed" data-mid="${esc(m.id)}"><input type="checkbox" ${m.on?'checked':''} ${m.id=='start'?'disabled':''} style="width:20px;height:20px;accent-color:var(--blue)"><input class="in" value="${esc(b?b[0]:s.name)}" ${b?'disabled':''}><button class="x-del" data-mv="-1" title="Вище">↑</button><button class="x-del" data-mv="1" title="Нижче">↓</button>${b?'<span style="width:28px"></span>':'<button class="x-del" data-rmrow title="Видалити розділ">✕</button>'}</div>`}).join('');
+ open('Розділи меню',[['Розділи',`<p class="mut" style="margin-top:0">Зніми позначку, щоб сховати розділ. Свої розділи можна перейменувати й видалити.</p><div id="menuEd">${rows}</div><div class="lbl">Додати розділ</div>${SUGGEST.filter(x=>!S.sections.find(s=>s.name==x[0])).map(x=>`<button class="pk" data-addsec="${esc(x[0])}" data-desc="${esc(x[1])}"><b>+ ${esc(x[0])}</b><span class="mut">${esc(x[1])}</span></button>`).join('')}<div class="ed" style="margin-top:8px"><input class="in" id="newSec" placeholder="Свій розділ: назва"><button class="btn b-line" data-act="addSecOwn">Додати</button></div>`]],`<button class="btn b-blue" data-act="saveMenu">✓ Готово</button>`)};
+const addSection=(name,desc)=>{const id='s'+uid();S.sections.push({id,name,desc:desc||'',links:[],note:''});S.menu.push({id,on:true});$('menuEd').insertAdjacentHTML('beforeend',`<div class="ed" data-mid="${id}"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--blue)"><input class="in" value="${esc(name)}"><button class="x-del" data-mv="-1">↑</button><button class="x-del" data-mv="1">↓</button><button class="x-del" data-rmrow>✕</button></div>`)};
+ACT.addSecOwn=()=>{const n=$('newSec').value.trim();if(n){addSection(n);$('newSec').value=''}};
+ACT.saveMenu=()=>{const rows=[...$('menuEd').querySelectorAll('.ed')];const keep=new Set();S.menu=rows.map(r=>{const id=r.dataset.mid;keep.add(id);const s=S.sections.find(x=>x.id==id);if(s)s.name=r.children[1].value.trim()||s.name;return{id,on:id=='start'||r.children[0].checked}});S.sections=S.sections.filter(s=>keep.has(s.id));markDirty();close();renderAll();if(!menuItems().find(m=>m.id==cur))go('start')};
+
+/* ---------- stages & types ---------- */
+ACT.editStages=()=>{open('Етапи й типи',[['Етапи',`<p class="mut" style="margin-top:0">Порядок зліва направо. Останній з позначкою «здано» відправляє роботу в архів.</p><div id="stEd">${S.stages.map(stRow).join('')}</div><button class="btn b-line" data-act="addSt" style="margin-top:8px">+ Етап</button>`],['Типи робіт',`<div id="tyEd">${S.types.map(tyRow).join('')}</div><button class="btn b-line" data-act="addTy" style="margin-top:8px">+ Тип</button>`],['Як платять',`<div id="hwEd">${S.hows.map(tyRow).join('')}</div><button class="btn b-line" data-act="addHw" style="margin-top:8px">+ Варіант</button>`]],`<button class="btn b-blue" data-act="saveStages">✓ Зберегти</button>`)};
+const stRow=s=>`<div class="ed" data-sid="${esc(s.id)}"><input type="color" value="${esc(s.color)}"><input class="in" value="${esc(s.name)}"><label class="mut" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="radio" name="doneSt" ${s.done?'checked':''}>здано</label><button class="x-del" data-rmrow>✕</button></div>`;
+const tyRow=t=>`<div class="ed"><input class="in" value="${esc(t)}"><button class="x-del" data-rmrow>✕</button></div>`;
+ACT.addSt=()=>$('stEd').insertAdjacentHTML('beforeend',stRow({id:uid(),name:'',color:'#8b94a7'}));
+ACT.addTy=()=>$('tyEd').insertAdjacentHTML('beforeend',tyRow(''));
+ACT.addHw=()=>$('hwEd').insertAdjacentHTML('beforeend',tyRow(''));
+const keepTab=()=>{ptabs.forEach((t,i)=>{})};
+ACT.saveStages=()=>{const st=ptabs[0]._dom,ty=ptabs[1]._dom,hw=ptabs[2]._dom;
+ const ST=[...st.querySelectorAll('.ed')].map(r=>({id:r.dataset.sid,color:r.children[0].value,name:r.children[1].value.trim(),done:r.querySelector('[type=radio]').checked})).filter(s=>s.name);
+ if(ST.length<2){toast('Потрібно хоча б два етапи');return}if(!ST.some(s=>s.done))ST[ST.length-1].done=true;
+ const first=ST[0].id;S.orders.forEach(o=>{if(!ST.find(s=>s.id==o.stage))o.stage=first});S.stages=ST;
+ S.types=[...ty.querySelectorAll('.in')].map(i=>i.value.trim()).filter(Boolean);S.hows=[...hw.querySelectorAll('.in')].map(i=>i.value.trim()).filter(Boolean);markDirty();close();renderAll();toast('Збережено')};
+
+/* ---------- settings / save / claude / end ---------- */
+ACT.settings=()=>{const it=(act,t,d)=>`<button class="pk" data-act="${act}" style="padding:12px 10px;border-bottom:1px solid var(--line);border-radius:0"><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div><span class="mut">→</span></button>`;
+ open('Налаштування',[['Усе в одному місці',`${it('menuEdit','Розділи меню','показати, сховати, додати свої, змінити порядок')}${it('editStages','Етапи, типи робіт, способи оплати','для замовлень')}${it('editGroups','Групи програм','Малювання, Дизайн, Ігри…')}${it('tplList','Шаблони замовлень','готові заготовки для нових проєктів')}${it('minePick','Папка «Для себе»',esc(S.mine.path||'ще не вибрано'))}${it('editTree','Шаблон структури папок','які папки створює ArtDesk')}${it('refSettings','Реферали й сервер',srv()?esc(srv()):'не налаштовано')}${it('shotSettings','Скріншоти голосом','куди зберігати й ефект')}${it('saveInfo','Збереження й резервні копії',FS?esc(dataFile()):'лише в цьому вікні')}`]],FS?`<button class="btn b-line" data-act="showData">Папка з даними</button>`:'')};
+ACT.saveSettings=()=>close();
+ACT.showData=()=>showIn(dataFile());
+ACT.saveInfo=()=>{open(FS?'<span class="ok">●</span> Збереження':'<span style="color:var(--red)">●</span> Збереження',[['Стан',FS?`<div class="card okc"><b class="ok">Усе зберігається само</b><div class="mut">Після кожної зміни в ${esc(dataFile())}</div></div><div class="lbl">Резервні копії</div><div class="mut" style="font-size:13px">Кнопка «Завершити роботу» щодня кладе копію в папку «копії» поруч. Останню зроблено: ${S.lastBackup?esc(dd(S.lastBackup.slice(0,10))):'ще ні'}.</div>`:`<div class="card warn"><div class="t">Дані лише в цьому вікні</div><div class="mut">Встанови ArtDesk як програму і дозволь доступ до файлів, тоді все зберігатиметься у файл на диску.</div></div>`]],FS?`<button class="btn b-line" data-act="showData">Показати файл</button><button class="btn b-green" data-act="backupGo">Зробити копію зараз</button>`:'');};
+ACT.backupGo=async()=>{if(await backupNow()){await saveNow();close();toast('Копію зроблено')}};
+ACT.claude=()=>open('<span style="color:var(--vio)">✦</span> Claude, упорядкуй',[['Як це працює',`<p class="mut" style="margin-top:0">Упорядкування робить Claude і лише з твого дозволу. Спершу нічого не переміщується і не видаляється: Claude лише додає в ArtDesk посилання на твої папки, файли й програми.</p><div class="lbl">Крок 1</div>${["Знайти проєкти, папки й файли","Показати їх у розділах ArtDesk","Показати програми з робочого столу по групах"].map(s=>`<div class="step"><b class="ok">✓</b><span>${s}</span></div>`).join('')}<div class="lbl">Крок 2: потім, лише якщо захочеш</div>${["Прибрати зайві ярлики з робочого столу","Перенести файли в папки замовлень і дати їм зрозумілі назви","Зібрати версії +, ++, +++ в історію версій"].map(s=>`<div class="step"><b>○</b><span class="mut">${s}</span></div>`).join('')}<div class="note">Кожну дію другого кроку Claude спершу покаже і зробить лише після «Дозволити».</div><div class="lbl">Уже зараз сам</div><div class="mut" style="font-size:13px">«Програми» → «Знайти програми на комп'ютері» показує всі ярлики, нічого не чіпаючи.</div>`]],`<button class="btn b-line" data-x>Зрозуміло</button><button class="btn b-vio" data-act="scanAppsGo">Знайти програми</button>`);
+ACT.scanAppsGo=()=>{go('apps');ACT.scanApps()};
+ACT.endDay=()=>{const t=today();const ch=S.orders.filter(o=>(o.updated||'').slice(0,10)==t);const pays=S.payments.filter(p=>p.date==t);const prev=S.days.find(d=>d.date==t)||{};
+ open('Завершити роботу',[['Підсумок дня',`${[[ch.length?'✓':'○',`Замовлень змінено сьогодні: ${ch.length}`+(ch.length?' ('+ch.slice(0,3).map(o=>o.name).join(', ')+')':'')],[pays.length?'✓':'○',`Оплат записано: ${pays.length}`+(pays.length?' · +'+uah(pays.reduce((s,p)=>s+(+p.amount),0)):'')],[FS?'✓':'●',FS?'Дані збережено у файл':'Дані лише в цьому вікні']].map(s=>`<div class="step"><b class="${s[0]=='✓'?'ok':''}">${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}<div class="lbl">Що зробив сьогодні (для себе)</div><textarea class="in" id="dDone">${esc(prev.done||'')}</textarea><div class="lbl">Завтра першим</div><input class="in" id="dTom" value="${esc(prev.tomorrow||'')}">`]],`<button class="btn b-line" data-x>Ще попрацюю</button><button class="btn b-green" data-act="bye">✓ Зберегти все</button>`)};
+ACT.bye=async()=>{const t=today();S.days=S.days.filter(d=>d.date!=t);S.days.push({date:t,done:$('dDone').value,tomorrow:$('dTom').value.trim()});S.days=S.days.slice(-120);S.savedAt=new Date().toISOString();await backupNow();await saveNow();close();renderAll();toast(FS?'Усе збережено, копію зроблено. До завтра!':'Збережено в цьому вікні. До завтра!')};
+
+/* ---------- file picker ---------- */
+let pk=null;
+const pick=(opts,cb)=>{if(!needFS())return;pk={...opts,cb,cur:null};$('kT').textContent=opts.title||'Вибрати';$('picker').classList.add('on');$('scrim').classList.add('on');pkRoots()};
+const pkRoots=async()=>{pk.cur=null;const R=[['Робочий стіл',join(HOME,'Desktop')],['Робочий стіл (OneDrive)',join(HOME,'OneDrive','Робочий стіл')],['Desktop (OneDrive)',join(HOME,'OneDrive','Desktop')],['Документи',join(HOME,'Documents')],['OneDrive',join(HOME,'OneDrive')],['Завантаження',join(HOME,'Downloads')],['Зображення',join(HOME,'Pictures')],['Відео',join(HOME,'Videos')],['Домашня папка',HOME],['Програми','C:\\Program Files'],['Диск C','C:\\'],['Диск D','D:\\']];const ok=[];for(const[n,p]of R){try{if(await D.fs.exists(p))ok.push([n,p])}catch(e){}}
+ $('kB').innerHTML=`<div class="lbl">Звідки почати</div>${ok.map(([n,p])=>`<button class="pk" data-pk="${esc(p)}">${FOLDER_IC}<span>${esc(n)}</span><span class="mut" style="margin-left:auto">${esc(p)}</span></button>`).join('')}<div class="lbl">Або встав шлях</div><div class="ed"><input class="in" id="pkPath" placeholder="C:\\Users\\…"><button class="btn b-line" data-act="pkGo">Перейти</button></div>`;$('kF').innerHTML=''};
+const pkDir=async p=>{pk.cur=p;$('kB').innerHTML='<div class="mut">Завантажую…</div>';let E;try{E=await D.fs.readdir(p)}catch(e){$('kB').innerHTML=`<div class="crumbs">${esc(p)}</div><div class="card warn"><div class="t">Не відкривається</div><div class="mut">${esc(e.message)}</div></div><button class="btn b-line" style="margin-top:10px" data-act="pkUp">← Назад</button>`;return}
+ E=E.filter(e=>!e.name.startsWith('.')&&!/^(desktop\.ini|thumbs\.db|\$.*)$/i.test(e.name)).sort((a,b)=>(b.isDirectory-a.isDirectory)||a.name.localeCompare(b.name,'uk'));
+ const show=E.filter(e=>e.isDirectory||(!pk.dirs&&(!pk.exts||pk.exts.includes(extOf(e.name)))));
+ $('kB').innerHTML=`<div class="crumbs">${esc(p)}</div><button class="pk" data-act="pkUp"><b>← Вгору</b></button>${show.slice(0,500).map(e=>`<button class="pk" ${e.isDirectory?`data-pk="${esc(join(p,e.name))}"`:`data-pkf="${esc(join(p,e.name))}"`}>${e.isDirectory?FOLDER_IC:`<span class="ext">${esc(extOf(e.name).toUpperCase())}</span>`}<span>${esc(e.name)}</span></button>`).join('')||'<div class="mut">Порожньо.</div>'}`;
+ $('kF').innerHTML=(pk.dirs||pk.any)?`<button class="btn b-blue" data-act="pkThis">Вибрати цю папку</button>`:''};
+ACT.pkUp=()=>{const p=pk.cur;if(!p)return pkRoots();const up=p.replace(/[\\/][^\\/]+[\\/]?$/,'');if(!up||up==p||/^[A-Z]:$/i.test(p.replace(/[\\/]$/,'')))return pkRoots();pkDir(/^[A-Z]:$/i.test(up)?up+'\\':up)};
+ACT.pkGo=()=>{const v=$('pkPath').value.trim().replace(/^"|"$/g,'');if(!v)return;D.fs.stat(v).then(st=>st.isDirectory?pkDir(v):pkDone(v)).catch(()=>toast('Такого шляху немає'))};
+ACT.pkThis=()=>pkDone(pk.cur);
+const pkDone=p=>{const cb=pk.cb;pkClose();cb(p)};
+const pkClose=()=>{$('picker').classList.remove('on');if(!$('panel').classList.contains('on'))$('scrim').classList.remove('on');pk=null};
+ACT.linkFile=()=>{if(!needFS())return;pick({title:'Додати до замовлення',any:true},p=>{const o=panelCtx.o;(o.links=o.links||[]).push({path:p});markDirty();$('oLinks').innerHTML=linksHtml(o.links,'o');ptabs[1][1]=null})};
+
+/* ---------- panel ---------- */
+let ptabs=[],pcur=0,panelCtx={};
+const open=(title,tabs,foot,tab=0)=>{$('pT').innerHTML=title;ptabs=tabs.map(t=>[t[0],t[1]]);pcur=Math.min(tab,ptabs.length-1);$('pF').innerHTML=foot;
+ $('pB').innerHTML='';ptabs.forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=t[1];d.hidden=i!=pcur;$('pB').appendChild(d);t._dom=d});drawTabs();$('panel').classList.add('on');$('scrim').classList.add('on');setTimeout(()=>{if(!$('panel').classList.contains('on'))return;const f=$('pB').querySelector('div:not([hidden])>input.in:not([type=date]):not([type=color]):not([disabled]),div:not([hidden])>textarea');if(f&&!f.value)f.focus({preventScroll:true})},260)};
+const snapTab=()=>{};
+const drawTabs=()=>{$('pTabs').style.display=ptabs.length>1?'flex':'none';$('pTabs').innerHTML=ptabs.map((t,i)=>`<button class="${i==pcur?'on':''}" data-ptab="${i}">${t[0]}</button>`).join('');ptabs.forEach((t,i)=>{if(t._dom)t._dom.hidden=i!=pcur})};
+const close=()=>{$('panel').classList.remove('on');if(!pk)$('scrim').classList.remove('on');curOrder=null;panelCtx={}};
+
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+
+/* ---------- search ---------- */
+$('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();const r=$('sres');if(!q){r.hidden=true;return}
+ const hit=s=>String(s||'').toLowerCase().includes(q);
+ const R=[...S.orders.filter(o=>hit(o.name)||hit(o.note)||hit(o.type)).slice(0,8).map(o=>`<button data-order="${o.id}">${stTag(o.stage)}<span>${esc(o.name)}</span></button>`),...S.clients.filter(c=>hit(c.name)||hit(c.tg)).slice(0,5).map(c=>`<button data-client="${c.id}"><span class="tg" style="color:var(--blue);background:#4c9bff22">Замовник</span>${esc(c.name)}</button>`),...S.apps.filter(a=>hit(a.name)).slice(0,5).map(a=>`<button data-app="${a.id}"><span class="tg" style="color:var(--vio);background:#a98bff22">Програма</span>${esc(a.name)}</button>`),...S.folders.filter(f=>hit(f.name)||hit(f.path)).slice(0,5).map(f=>`<button data-folder="${f.id}"><span class="tg" style="color:var(--yel);background:#f5c04622">Папка</span>${esc(f.name)}</button>`)];
+ r.innerHTML=R.join('')||'<div class="mut" style="padding:8px">Нічого не знайдено</div>';r.hidden=false});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.search'))$('sres').hidden=true});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button,label');if(!b){if(e.target.id=='scrim'){if(pk)pkClose();else close()}return}if(b.tagName=='LABEL')return;
+ const d=b.dataset;
+ if(b.closest('#sres')){$('sres').hidden=true;$('q').value=''}
+ if('x' in d)return close();
+ if('kx' in d)return pkClose();
+ if(d.go){close();go(d.go)}
+ if(d.order)return orderPanel(d.order,+(d.tab||0));
+ if(d.client)return clientPanel(d.client);
+ if(d.app)return launchApp(d.app);
+ if(d.folder)return folderPanel(d.folder);
+ if(d.path)return openPath(d.path);
+ if(d.showin)return showIn(d.showin);
+ if(d.wk){wKind=d.wk;drawWish();return}
+ if(d.wdone){const w=S.wishes.find(x=>x.id==d.wdone);w.done=!w.done;markDirty();drawWish();return}
+ if(d.wdel){S.wishes=S.wishes.filter(x=>x.id!=d.wdel);markDirty();drawWish();return}
+ if(d.lang){S.lang=d.lang;markDirty();setLang(d.lang);return}
+ if(d.reflabel){refLabel(d.reflabel,b);return}
+ if(d.tplnew){const t=S.templates.find(x=>x.id==d.tplnew);if(cur!='orders')go('orders');orderPanel(null,0,t);return}
+ if(d.tpled){tplEdit(S.templates.find(x=>x.id==d.tpled));return}
+ if(d.tpldel){if(b.dataset.sure){S.templates=S.templates.filter(x=>x.id!=d.tpldel);markDirty();ACT.tplList()}else{b.dataset.sure=1;b.textContent='?';b.style.color='var(--red)'}return}
+ if(d.backorder){orderPanel(d.backorder);return}
+ if(d.mtab){mineTab=d.mtab;drawMine();return}
+ if(d.march){const a=S.mine.arch,i=a.indexOf(d.march);i<0?a.push(d.march):a.splice(i,1);markDirty();drawMine();return}
+ if(d.mpf){const a=S.mine.pf,i=a.indexOf(d.mpf);i<0?a.push(d.mpf):a.splice(i,1);markDirty();cur=='portfolio'?drawPortfolio():drawMine();return}
+ if(d.ptab){pcur=+d.ptab;drawTabs();return}
+ if(d.type){tf=d.type;drawKb();return}
+ if(d.st&&panelCtx.kind=='order'){setStage(panelCtx.o,d.st);const si=S.stages.findIndex(s=>s.id==d.st);[...$('oStage').children].forEach((x,i)=>x.className=i<si?'d':i==si?'c':'');if(!panelCtx.isNew){markDirty();renderAll()}return}
+ if(d.star){const o=S.orders.find(x=>x.id==d.star);o.star=!o.star;markDirty();drawView();return}
+ if(d.pina){const a=S.apps.find(x=>x.id==d.pina);a.pin=!a.pin;markDirty();drawApps();return}
+ if(d.edita)return appPanel(d.edita);
+ if(d.pinf){const f=S.folders.find(x=>x.id==d.pinf);f.pin=!f.pin;markDirty();drawFiles();return}
+ if(d.delf){S.folders=S.folders.filter(x=>x.id!=d.delf);markDirty();drawFiles();toast('Прибрано зі списку. Папка лишилася на місці.');return}
+ if(d.unlink){const[w,i]=d.unlink.split(':');if(w=='o'){panelCtx.o.links.splice(+i,1);$('oLinks').innerHTML=linksHtml(panelCtx.o.links,'o')}else{const s=S.sections.find(x=>x.id==cur);s.links.splice(+i,1);drawCustom()}markDirty();return}
+ if(d.delpay){S.payments=S.payments.filter(p=>p.id!=d.delpay);markDirty();const id=panelCtx.o.id;renderAll();orderPanel(id,2);return}
+ if('rmrow' in d){b.closest('.ed').remove();return}
+ if(d.mv){const r=b.closest('.ed');if(d.mv<0&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);if(d.mv>0&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);return}
+ if(d.addsec){addSection(d.addsec,d.desc);b.remove();return}
+ if(d.pk)return pkDir(d.pk);
+ if(d.pkf)return pkDone(d.pkf);
+ if(d.act&&ACT[d.act])ACT[d.act](b);
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='oTpl'&&panelCtx.kind=='order'&&panelCtx.isNew){const tp=S.templates.find(x=>x.id==t.value);const o=readOrder();Object.assign(o,{tplId:tp?.id||'',sub:tp?.sub||null});if(tp){if(tp.oname)o.name=tp.oname;['type','app','price','how','note'].forEach(k=>{if(tp[k])o[k]=tp[k]});if(tp.clientId)o.clientId=tp.clientId}orderPanel(null,0,{...o,oname:o.name,id:o.tplId});panelCtx.o.id=o.id;return}if(t.matches('select[data-own]')&&t.value=='__new'){const i=document.createElement('input');i.className='in';i.id=t.id;i.placeholder='Напиши свій варіант';t.replaceWith(i);i.focus()}});
+document.addEventListener('input',e=>{if(e.target.id=='secNote'){const s=S.sections.find(x=>x.id==cur);if(s){s.note=e.target.value;markDirty()}}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(pk)pkClose();else close()}if(e.key=='Enter'&&e.target.id=='pkPath')ACT.pkGo();if(e.key=='Enter'&&e.target.id=='newSec')ACT.addSecOwn();if(e.key=='Enter'&&e.target.id=='wText')ACT.wishAdd();if(e.key=='Enter'&&e.target.id=='vcIn')ACT.vcRun();if(e.key=='Escape')vcShow(false)});
+/* drag between stages */
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.oc');if(c){dragId=c.dataset.order;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const col=e.target.closest?.('.col');if(col&&dragId){e.preventDefault();document.querySelectorAll('.col.dragover').forEach(x=>x!=col&&x.classList.remove('dragover'));col.classList.add('dragover')}});
+document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(col&&dragId){e.preventDefault();const o=S.orders.find(x=>x.id==dragId);if(o){setStage(o,col.dataset.stage);markDirty();renderAll()}}dragId=null;document.querySelectorAll('.col.dragover').forEach(x=>x.classList.remove('dragover'))});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.dragover').forEach(x=>x.classList.remove('dragover'))});
+/* save when leaving */
+window.addEventListener('beforeunload',()=>{lsSet()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&FS)saveNow()});
+
+/* ---------- boot ---------- */
+const ls=lsGet();if(ls)S=merge(ls);
+const fromHash=()=>go(location.hash.slice(1)||'start');
+if(S.lang=='en')setTimeout(()=>setLang('en'),0);
+window.addEventListener('hashchange',fromHash);fromHash();pill();
+initDict();
+(async()=>{D=await window.claude?.use?.('desktop').catch(()=>null);
+ if(D?.fs){D.app.dock.setIcon(drawIcon()).catch(()=>{});D.window.setOptions({width:1320,height:840,minWidth:900,minHeight:600,backgroundColor:'#161a22'}).catch(()=>{});
+  let st='prompt';try{st=await D.permissions.state('full-access')}catch(e){}
+  if(st=='granted')enableFS();else if(st=='denied')banner(`<p>Доступ до файлів вимкнено. Без нього ArtDesk не відкриватиме програми й папки.</p><button class="btn b-line" data-act="managePerm">Увімкнути</button>`);else if(st=='unavailable')banner('<p>Доступ до файлів зараз недоступний. Замовлення, замовники й оплати працюють, але зберігаються лише в цьому вікні.</p>');else askFS();
+ }else if(D?.install){const s=await D.install.state().catch(()=>'unavailable');
+  if(s=='available')banner(`<p><b>Це перегляд.</b> Встанови ArtDesk як програму, щоб він відкривав папки, файли й програми і зберігав усе на диску.</p><button class="btn b-blue" data-act="install">Встановити ArtDesk</button>`);
+  else if(s=='installed')banner(`<p>ArtDesk уже встановлено на цьому комп'ютері.</p>${D.install.open?'<button class="btn b-blue" data-act="install" data-mode="open">Відкрити програму</button>':''}`);
+  else banner('<p><b>Це перегляд.</b> Щоб працювали папки, файли й програми, відкрий це посилання в програмі Claude для Windows і встанови ArtDesk.</p>')}
+})();
+}</script>
+</body></html>
