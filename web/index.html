@@ -582,7 +582,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.1.1';
+const APP_V='1.1.2';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));
@@ -593,7 +593,7 @@ const http=async(method,path,body,auth)=>{const base=srv();if(!base||!/^https:\/
  if(auth){await D.fs.writeFile(hf,'Authorization: Bearer '+R.key,'utf8');args+=` -H "@${hf}"`}
  try{const r=await D.childProcess.exec(`curl.exe ${args} "${base}${path}"`,{timeout:40000});const out=(r.stdout||'').trim();const i=out.lastIndexOf('\n');const code=+out.slice(i+1);let j=null;try{j=JSON.parse(out.slice(0,i))}catch(e){}if(!code)throw new Error((r.stderr||'немає звʼязку').split('\n')[0]);return{code,j}}
  finally{if(auth)D.fs.writeFile(hf,'','utf8').catch(()=>{})}};
-const refInit=async()=>{try{const f=rfile('install_id.txt');if(await D.fs.exists(f))R.id=(await D.fs.readFile(f,'utf8')).trim();if(!/^[a-zA-Z0-9-]{8,64}$/.test(R.id)){R.id=crypto.randomUUID();await D.fs.writeFile(f,R.id,'utf8')}
+const refInit=async()=>{try{await D.fs.mkdir(DATA_DIR,{recursive:true});const f=rfile('install_id.txt');if(await D.fs.exists(f))R.id=(await D.fs.readFile(f,'utf8')).trim();if(!/^[a-zA-Z0-9-]{8,64}$/.test(R.id)){R.id=crypto.randomUUID();await D.fs.writeFile(f,R.id,'utf8')}
  try{R.key=(await D.fs.readFile(rfile('admin_key.txt'),'utf8')).trim()}catch(e){if(R.key)D.fs.writeFile(rfile('admin_key.txt'),R.key,'utf8').catch(()=>{})}
  try{R.state=JSON.parse(await D.fs.readFile(rfile('ref_state.json'),'utf8'))}catch(e){R.state={}}
  if(!srv()||S.ref?.counter===false)return;
