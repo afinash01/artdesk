@@ -600,7 +600,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.4.0';
+const APP_V='1.4.1';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));

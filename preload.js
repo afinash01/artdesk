@@ -15,7 +15,7 @@ const desktop = {
 function makeDictation() {
   const L = { partial: [], final: [], state: [] };
   const emit = (k, v) => L[k].forEach((f) => { try { f(v); } catch (e) {} });
-  let rec = null, stream = null, ctx = null, timer = null, busy = false;
+  let rec = null, stream = null, ctx = null, timer = null, busy = false, heard = false;
   const wav = (buf) => {
     const n = buf.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
     const W = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
@@ -26,6 +26,7 @@ function makeDictation() {
   };
   const finish = async (blob) => {
     try {
+      if (!heard) { emit('partial', { text: 'Нічого не почув. Спробуй ще раз.' }); busy = false; emit('state', { state: 'idle' }); return; }
       emit('partial', { text: 'Розпізнаю…' });
       const ab = await blob.arrayBuffer();
       const ac = new AudioContext(); const dec = await ac.decodeAudioData(ab); ac.close();
@@ -36,6 +37,8 @@ function makeDictation() {
       const server = (localStorage.getItem('artdesk-server') || (meta && meta.content) || '').replace(/\/+$/, '');
       const r = await ipcRenderer.invoke('stt', { server, audio: wav(out.getChannelData(0)), lang: window.ARTDESK_LANG || 'uk', prompt: window.ARTDESK_VOICE_HINT || '' });
       if (!r || !r.ok) throw new Error((r && r.error) || 'server');
+      // Whisper sometimes "hears" stock phrases in noise; ignore them
+      if (/(дякую за перегляд|субтитр|продовження слідує|thanks for watching|thank you for watching|підписуйтесь)/i.test(r.text || '')) r.text = '';
       emit('final', { text: r.text || '' });
       if (!r.text) emit('partial', { text: 'Нічого не почув. Спробуй ще раз.' });
     } catch (e) { emit('partial', { text: 'Не вдалося розпізнати. Перевір інтернет або напиши команду.' }); }
@@ -46,14 +49,14 @@ function makeDictation() {
     if (busy) return; busy = true;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) { busy = false; const er = new Error('mic'); er.code = 'not_granted'; throw er; }
-    const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    heard = false; const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = () => finish(new Blob(chunks, { type: rec.mimeType }));
     // stop by itself after a pause in speech (or after 10 s)
     ctx = new AudioContext(); const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
     const d = new Float32Array(an.fftSize); const t0 = Date.now(); let spoke = false, quietSince = 0;
     timer = setInterval(() => {
       an.getFloatTimeDomainData(d); let e = 0; for (const x of d) e += x * x; const lvl = Math.sqrt(e / d.length);
-      if (lvl > 0.03) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = Date.now();
+      if (lvl > 0.03) { spoke = true; heard = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = Date.now();
       const el = Date.now() - t0;
       if ((spoke && quietSince && Date.now() - quietSince > 1200) || el > 10000 || (!spoke && el > 6000)) stop();
     }, 100);
