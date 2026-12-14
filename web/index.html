@@ -198,7 +198,7 @@ select.in{appearance:auto}
  <header>
   <h1 id="ttl">Старт</h1><span class="sub" id="sub"></span>
   <div class="sp"></div>
-  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Пошук: програма, папка, файл (Ctrl+K)" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
+  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Пошук: програма, папка, файл, дата (Ctrl+K)" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
   <button class="pill bad" id="savePill" data-act="saveInfo"><i></i>Не збережено</button>
   <button class="pill" data-act="share" style="color:var(--blue);border-color:#4c9bff55"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Поділитися</button>
   <button class="claude" data-act="claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Упорядкувати</button>
@@ -600,7 +600,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.3.0';
+const APP_V='1.4.0';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));
@@ -662,10 +662,10 @@ const takeShot=async()=>{if(!needFS())return null;const dir=await shotDir();awai
 ACT.cmdPhoto=async()=>{try{const f=await takeShot();if(f){toast('Скріншот збережено: '+baseName(f));drawView()}}catch(e){toast('Скріншот не вийшов: '+e.message)}};
 ACT.cmdTelegram=async()=>{try{const f=await takeShot();if(!f)return;await ps('clip.ps1',PS_CLIP,[f]);const tg=S.apps.find(a=>/telegram/i.test(a.name));if(tg)await openPath(tg.path);else await D.childProcess.exec('start "" "tg://"');toast('Скріншот у буфері. У Telegram відкрий чат і натисни Ctrl+V.')}catch(e){toast('Не вийшло: '+e.message)}};
 const norm=t=>String(t||'').toLowerCase().replace(/[.,!?«»"']/g,' ').replace(/\s+/g,' ').trim();
-const findThing=q=>{q=norm(q);if(!q)return null;const sc=n=>{n=norm(n);return n==q?3:n.startsWith(q)||q.startsWith(n)?2:n.includes(q)||q.includes(n)?1:0};let best=null,bs=0;
+const findThing=q=>{q=norm(q);if(!q)return null;const sc=n=>{const v=fuzzy(fz(q),n);return v>=90?3:v>=75?2:v>=62?1:0};let best=null,bs=0;
  for(const a of S.apps){const v=sc(a.name);if(v>bs){bs=v;best={kind:'app',x:a}}}for(const f of S.folders){const v=sc(f.name);if(v>bs){bs=v;best={kind:'folder',x:f}}}
  for(const m of menuItems()){const v=sc(m.name)+(norm(m.name)==q?1:0);if(v>bs){bs=v;best={kind:'go',x:m}}}for(const o of S.orders){const v=sc(o.name)*.9;if(v>bs){bs=v;best={kind:'order',x:o}}}return best};
-const CMD_HELP='Команди: «фото», «telegram», «відкрий krita», «папка арти», «нове замовлення», «ескіз», «побажання …», «зберегти», назва розділу.';
+const CMD_HELP='Команди: «фото», «telegram», «відкрий krita», «знайди …», «файли за вчора», «файли за 23 число», «нове замовлення», «ескіз», «побажання …», «зберегти», назва розділу.';
 const runCmd=t=>{const q=norm(t);if(!q)return;let m;
  if(/^(фото|скрін|скріншот|знімок|photo|screenshot|shot)(\s|$)/.test(q))return ACT.cmdPhoto();
  if(/(телеграм|телеграмм|telegram)/.test(q))return ACT.cmdTelegram();
@@ -673,15 +673,16 @@ const runCmd=t=>{const q=norm(t);if(!q)return;let m;
  if(/^(ескіз|скетч|малювати|sketch|draw)/.test(q))return ACT.sketch();
  if(/^(зберег|заверш|save|finish)/.test(q))return ACT.endDay();
  if(/^(допомога|help|команди)/.test(q))return toast(CMD_HELP);
+ if(/^(знайди|знайти|пошук|шукай|find|search)(\s|$)/.test(q)||parseDate(q))return openSearch(t.trim());
  if(m=q.match(/^(побажання|wish)\s+(.+)/)){S.wishes.push({id:uid(),kind:'want',text:t.trim().replace(/^\S+\s+/,''),at:new Date().toISOString(),done:false});markDirty();if(cur=='wish')drawWish();return toast('Побажання записано')}
  const rest=q.replace(/^(відкрий|відкрити|запусти|запустити|покажи|перейди в|перейди на|перейди|папка|програма|розділ|open|launch|go to|show)\s+/,'');
- const r=findThing(rest);if(!r)return toast('Не зрозумів: «'+t+'». '+CMD_HELP);
+ const r=findThing(rest);if(!r)return openSearch(rest);
  if(r.kind=='app'){launchApp(r.x.id);return toast('Відкриваю '+r.x.name)}if(r.kind=='folder')return openPath(r.x.path);if(r.kind=='go'){close();return go(r.x.id)}if(r.kind=='order'){go('orders');return orderPanel(r.x.id)}};
 let DICT=null,dictOn=false;
 const vcShow=on=>{$('vc').hidden=!on;if(on){$('vcHelp').textContent=CMD_HELP+(DICT?'':' Голосом: натисни Win+H у полі й говори.');setTimeout(()=>$('vcIn').focus({preventScroll:true}),50)}};
 ACT.vcClose=()=>{vcShow(false);if(dictOn)DICT.stop().catch(()=>{})};
 ACT.vcRun=()=>{const t=$('vcIn').value;$('vcIn').value='';vcShow(false);runCmd(t)};
-ACT.mic=()=>{if(DICT){if(dictOn){DICT.stop().catch(()=>{});return}vcShow(true);$('vcIn').value='';$('vcLive').textContent='Слухаю…';DICT.start().catch(e=>{$('vcLive').textContent=e.code=='not_granted'?'Мікрофон не дозволено. Можна написати команду.':'Голос зараз недоступний. Напиши команду.'});return}
+ACT.mic=()=>{if(DICT){if(dictOn){DICT.stop().catch(()=>{});return}vcShow(true);$('vcIn').value='';$('vcLive').textContent='Слухаю…';window.ARTDESK_LANG=LANG=='en'?'en':'uk';window.ARTDESK_VOICE_HINT='ArtDesk. '+[...S.apps.map(a=>a.name),...S.folders.map(f=>f.name)].slice(0,40).join(', ')+'. Фото, Telegram, знайди, відкрий.';DICT.start().catch(e=>{$('vcLive').textContent=e.code=='not_granted'?'Мікрофон не дозволено. Можна написати команду.':'Голос зараз недоступний. Напиши команду.'});return}
  vcShow($('vc').hidden)};
 const initDict=async()=>{try{DICT=await window.claude?.use?.('dictation')}catch(e){DICT=null}if(!DICT)return;
  DICT.onPartial(({text})=>{$('vcLive').textContent=text||'Слухаю…'});
@@ -781,10 +782,57 @@ const close=()=>{$('panel').classList.remove('on');if(!pk)$('scrim').classList.r
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
 
 /* ---------- search ---------- */
-$('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();const r=$('sres');if(!q){r.hidden=true;return}
- const hit=s=>String(s||'').toLowerCase().includes(q);
- const R=[...S.apps.filter(a=>hit(a.name)).slice(0,5).map(a=>`<button data-app="${a.id}"><span class="tg" style="color:var(--vio);background:#a98bff22">Програма</span>${esc(a.name)}</button>`),...S.folders.filter(f=>hit(f.name)||hit(f.path)).slice(0,5).map(f=>`<button data-folder="${f.id}"><span class="tg" style="color:var(--yel);background:#f5c04622">Папка</span>${esc(f.name)}</button>`),...(S.recent||[]).filter(l=>hit(l.label)).slice(0,5).map(l=>`<button data-path="${esc(l.path)}"><span class="tg" style="color:var(--green);background:#3ecf8e22">Файл</span>${esc(l.label)}</button>`),...S.orders.filter(o=>hit(o.name)||hit(o.note)||hit(o.type)).slice(0,8).map(o=>`<button data-order="${o.id}">${stTag(o.stage)}<span>${esc(o.name)}</span></button>`),...S.clients.filter(c=>hit(c.name)||hit(c.tg)).slice(0,5).map(c=>`<button data-client="${c.id}"><span class="tg" style="color:var(--blue);background:#4c9bff22">Замовник</span>${esc(c.name)}</button>`)];
- r.innerHTML=R.join('')||'<div class="mut" style="padding:8px">Нічого не знайдено</div>';r.hidden=false});
+/* fuzzy matching: tolerant to typos, wrong keyboard layout and UA/EN spelling (кріта = krita) */
+const TR={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',ы:'y',э:'e',ё:'io',ъ:''};
+const KB_EN="qwertyuiop[]asdfghjkl;'zxcvbnm,.",KB_UA="йцукенгшщзхїфівапролджєячсмитьбю";
+const swapKb=t=>[...t].map(c=>{let i=KB_EN.indexOf(c);if(i>=0)return KB_UA[i];i=KB_UA.indexOf(c);return i>=0?KB_EN[i]:c}).join('');
+const fz=t=>String(t||'').toLowerCase().replace(/(\d)\.(?=\d)/g,'$1/').replace(/[ʼ'’`"«»]/g,'').replace(/[_\-.,()\[\]]+/g,' ').replace(/\s+/g,' ').trim();
+const lat=t=>[...t].map(c=>TR[c]??c).join('').replace(/kh/g,'h').replace(/(ck|c|q)/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/[yj]/g,'i').replace(/ph/g,'f').replace(/h/g,'g').replace(/i([aueo])/g,'$1').replace(/(.)\1+/g,'$1');
+const lev=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];let mn=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]==b[j-1]?0:1));if(pp&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])cur[j]=Math.min(cur[j],pp[j-2]+1);mn=Math.min(mn,cur[j])}if(mn>max)return max+1;pp=prev;prev=cur}return prev[b.length]};
+/* score 0..100; 0 = no match */
+const fuzzy=(q,text)=>{const t=fz(text);if(!q||!t)return 0;
+ const one=(q,t)=>{if(t==q)return 100;if(t.startsWith(q))return 90;if(t.includes(' '+q))return 85;if(t.includes(q))return 75;
+  const W=t.split(' ');let best=0;for(const w of q.split(' ')){if(!w)continue;let bw=0;for(const x of W){if(x.startsWith(w)){bw=Math.max(bw,70);continue}const tol=w.length<=3?0:w.length<=6?1:2;if(!tol)continue;const cut=x.slice(0,w.length+1);const d=Math.min(lev(w,x,tol),lev(w,cut,tol),lev(w,x.slice(0,w.length),tol));if(d<=tol)bw=Math.max(bw,70-d*10)}if(!bw)return 0;best+=bw}return Math.round(best/q.split(' ').filter(Boolean).length)};
+ const a=one(q,t),b=one(lat(q),lat(t)),c=one(swapKb(q),t);return Math.max(a,b?b-3:0,c?c-5:0)};
+/* dates: «23 число», «23 грудня», «23.12», «вчора», «сьогодні», «позавчора», «за тиждень» */
+const MON3=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
+const parseDate=q=>{const n=new Date();n.setHours(0,0,0,0);const day=d=>({from:+d,to:+d+864e5});let m,rest=q;
+ const cut=re=>{rest=fz(q.replace(re,' '));};
+ if(/(позавчора|позавчорашн)/.test(q)){cut(/позавчора\S*/);return{...day(new Date(+n-2*864e5)),rest}}
+ if(/(вчора|вчорашн|yesterday)/.test(q)){cut(/(вчора|yesterday)\S*/);return{...day(new Date(+n-864e5)),rest}}
+ if(/(сьогодні|сьогоднішн|today)/.test(q)){cut(/(сьогодні|today)\S*/);return{...day(n),rest}}
+ if(/(за тиждень|цього тижня|за останній тиждень|this week)/.test(q)){cut(/(за останній тиждень|за тиждень|цього тижня|this week)/);return{from:+n-6*864e5,to:+n+864e5,rest}}
+ if(m=q.match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/)){let y=m[3]?+m[3]:n.getFullYear();if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d>n)d.setFullYear(y-1);cut(m[0]);return{...day(d),rest}}
+ if(m=q.match(/(?:за\s+|від\s+)?(\d{1,2})(?:-?го|-?е)?\s*(число|числа|([а-яії]+))/)){const mi=m[3]?MON3.findIndex(x=>m[3].startsWith(x)):-1;if(m[2].startsWith('числ')||mi>=0){const dd=+m[1];let d=new Date(n.getFullYear(),mi>=0?mi:n.getMonth(),dd);if(d>n)mi>=0?d.setFullYear(d.getFullYear()-1):d.setMonth(d.getMonth()-1);cut(m[0]);return{...day(d),rest}}}
+ return null};
+/* index of files in the art folders (built in the background, refreshed every 15 min) */
+let FIDX=[],fidxAt=0,fidxBusy=false;
+const buildIndex=async()=>{if(!FS||fidxBusy)return;fidxBusy=true;const out=[],seen=new Set();
+ const roots=[...S.folders.map(f=>f.path),S.mine?.path].filter(Boolean);
+ const walk=async(dir,depth)=>{if(out.length>30000||depth>6||seen.has(dir))return;seen.add(dir);let E;try{E=await D.fs.readdir(dir)}catch(e){return}
+  for(const e of E){if(e.name.startsWith('.')||/^(node_modules|\$recycle\.bin|appdata)$/i.test(e.name))continue;const f=join(dir,e.name);
+   if(e.isDirectory)await walk(f,depth+1);else if(e.isFile&&ARTX.test(e.name)){let t=0;try{t=(await D.fs.stat(f)).mtimeMs}catch(x){}out.push({path:f,name:e.name,t})}}};
+ try{for(const r of roots)await walk(r,0);FIDX=out;fidxAt=Date.now()}finally{fidxBusy=false}};
+setInterval(()=>{if(FS)buildIndex()},15*60e3);
+const relDay=t=>{const d=new Date(t);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}`};
+const SRC_TAG={app:['Програма','var(--vio)','#a98bff22'],folder:['Папка','var(--yel)','#f5c04622'],file:['Файл','var(--green)','#3ecf8e22'],client:['Замовник','var(--blue)','#4c9bff22'],go:['Розділ','var(--mut)','#ffffff12']};
+const tagH=k=>{const t=SRC_TAG[k];return `<span class="tg" style="color:${t[1]};background:${t[2]}">${t[0]}</span>`};
+const runSearch=raw=>{const r=$('sres');let q=fz(raw).replace(/^(знайди|знайти|пошук|шукай|покажи|відкрий|відкрити|find|search|open)\s+/,'').replace(/^(файл[иі]?|малюн\S*|files?)\s+/,'');if(!q){r.hidden=true;return}
+ const dt=parseDate(q);if(dt){q=dt.rest.replace(/^(за|від|файл[иі]?|малюн\S*)\s+/,'').replace(/\s(за|від)$/,'').trim();if(/^(файл[иі]?|малюн\S*|за)$/.test(q))q=''}
+ const res=[];const add=(k,sc,html)=>sc>0&&res.push({k,sc,html});
+ if(!dt){for(const a of S.apps)add('app',fuzzy(q,a.name)+8,`<button data-app="${a.id}">${tagH('app')}${esc(a.name)}</button>`);
+  for(const f of S.folders)add('folder',Math.max(fuzzy(q,f.name)+5,fuzzy(q,baseName(f.path))),`<button data-folder="${f.id}">${tagH('folder')}${esc(f.name)}</button>`);
+  for(const m of menuItems())add('go',fuzzy(q,m.name)-5,`<button data-go="${m.id}">${tagH('go')}${esc(m.name)}</button>`);
+  for(const o of S.orders)add('order',Math.max(fuzzy(q,o.name),fuzzy(q,o.type)-10,fuzzy(q,o.note)-15),`<button data-order="${o.id}">${stTag(o.stage)}<span>${esc(o.name)}</span></button>`);
+  for(const c of S.clients)add('client',Math.max(fuzzy(q,c.name),fuzzy(q,c.tg)-5),`<button data-client="${c.id}">${tagH('client')}${esc(c.name)}</button>`)}
+ const files=new Map();for(const l of S.recent||[])files.set(l.path,{path:l.path,name:l.label||baseName(l.path),t:Date.parse(l.at)||0,rec:1});for(const f of FIDX)if(!files.has(f.path))files.set(f.path,f);else files.get(f.path).t=Math.max(files.get(f.path).t,f.t);
+ for(const f of files.values()){if(dt&&!(f.t>=dt.from&&f.t<dt.to))continue;const sc=q?Math.max(fuzzy(q,f.name.replace(/\.[^.]+$/,'')),fuzzy(q,f.path)-20):50;add('file',sc+(f.rec?4:0)+(dt?f.t/1e13:0),`<button data-path="${esc(f.path)}" title="${esc(f.path)}">${tagH('file')}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><span class="mut" style="font-size:11px">${relDay(f.t)}</span></button>`)}
+ res.sort((a,b)=>b.sc-a.sc);const top=res.filter(x=>x.sc>=40);const L=[];const cnt={};for(const x of top){cnt[x.k]=(cnt[x.k]||0)+1;if(cnt[x.k]<=(x.k=='file'?(dt?20:8):5))L.push(x.html);if(L.length>=24)break}
+ const head=dt?`<div class="mut" style="padding:6px 8px;font-size:12px">Файли за ${relDay(dt.from)}${dt.to-dt.from>864e5?' – '+relDay(dt.to-1):''}</div>`:'';
+ const idx=FS&&!fidxAt?`<div class="mut" style="padding:6px 8px;font-size:12px">${fidxBusy?'Ще переглядаю файли в папках…':''}</div>`:'';
+ r.innerHTML=head+(L.join('')||'<div class="mut" style="padding:8px">Нічого не знайдено</div>')+idx;r.hidden=false;if(FS&&!fidxAt&&!fidxBusy)buildIndex().then(()=>{if(!r.hidden&&$('q').value)runSearch($('q').value)})};
+const openSearch=t=>{const q=$('q');q.value=t||'';q.focus();q.select();if(t)runSearch(t)};
+$('q').addEventListener('input',()=>runSearch($('q').value));
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.search'))$('sres').hidden=true});
 document.addEventListener('keydown',e=>{const inInput=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
  if((e.ctrlKey||e.metaKey)&&(e.key=='k'||e.key=='K'||e.code=='KeyK')||(!inInput&&e.key=='/')){e.preventDefault();const q=$('q');q.focus();q.select();return}
@@ -857,6 +905,7 @@ initDict();
 (async()=>{D=await window.claude?.use?.('desktop').catch(()=>null);
  try{const pv=localStorage.getItem('artdesk-ver');if(pv&&pv!=APP_V)setTimeout(()=>toast('ArtDesk оновлено до версії '+APP_V),1200);localStorage.setItem('artdesk-ver',APP_V)}catch(e){}
  D?.app?.onUpdate?.(t=>toast(t));
+ D?.app?.onHotkey?.(k=>{if(k=='search')openSearch('');else if(k=='mic'&&!dictOn)ACT.mic()});
  if(D?.fs){D.app.dock.setIcon(drawIcon()).catch(()=>{});D.window.setOptions({width:1320,height:840,minWidth:900,minHeight:600,backgroundColor:'#161a22'}).catch(()=>{});
   let st='prompt';try{st=await D.permissions.state('full-access')}catch(e){}
   if(st=='granted')enableFS();else if(st=='denied')banner(`<p>Доступ до файлів вимкнено. Без нього ArtDesk не відкриватиме програми й папки.</p><button class="btn b-line" data-act="managePerm">Увімкнути</button>`);else if(st=='unavailable')banner('<p>Доступ до файлів зараз недоступний. Замовлення, замовники й оплати працюють, але зберігаються лише в цьому вікні.</p>');else askFS();

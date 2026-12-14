@@ -69,6 +69,20 @@ export default {
         }
         return json({ ok: true });
       }
+      if (p === "/stt" && req.method === "POST") {
+        // Voice commands: short WAV clip (base64) -> text via Workers AI Whisper.
+        if (!env.AI) return json({ ok: false, error: "no-ai" }, 503);
+        if (await limited(env, req, "stt", 300)) return json({ ok: false }, 429);
+        const raw = await req.text();
+        if (raw.length > 3000000) return json({ ok: false }, 413);
+        let b; try { b = JSON.parse(raw); } catch (e) { return json({ ok: false }, 400); }
+        if (!ID_RE.test(b.id || "") || typeof b.audio !== "string" || b.audio.length < 100) return json({ ok: false }, 400);
+        const o = { audio: b.audio };
+        if (/^[a-z]{2}$/.test(b.lang || "")) o.language = b.lang;
+        if (typeof b.prompt === "string") o.initial_prompt = b.prompt.slice(0, 400);
+        const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", o);
+        return json({ ok: true, text: String(r?.text || "").trim() });
+      }
       if (p === "/go" && req.method === "GET") {
         const ref = url.searchParams.get("ref") || "";
         if (ID_RE.test(ref) && !(await limited(env, req, "go", 60))) {

@@ -1,5 +1,5 @@
 // ArtDesk desktop shell: runs web/index.html as a normal Windows program.
-const { app, BrowserWindow, ipcMain, shell, protocol, net, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, protocol, net, Menu, globalShortcut, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -36,7 +36,14 @@ app.whenReady().then(() => {
     if (!file.startsWith(WEB)) return new Response('no', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
+  // microphone for voice commands
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'media' || perm === 'clipboard-read' || perm === 'clipboard-sanitized-write'));
+  session.defaultSession.setPermissionCheckHandler((_wc, perm) => perm === 'media' || perm === 'clipboard-read' || perm === 'clipboard-sanitized-write');
   createWindow();
+  // Global keys: work even when ArtDesk is minimized or behind other windows.
+  const bring = (k) => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); win.webContents.send('hotkey', k); };
+  try { globalShortcut.register('Control+Alt+Space', () => bring('search')); } catch (e) {}
+  try { globalShortcut.register('Control+Alt+M', () => bring('mic')); } catch (e) {}
   try {
     // Updates: download quietly in the background, install silently when ArtDesk is closed,
     // so the next time the person opens ArtDesk it is already the new version.
@@ -48,6 +55,7 @@ app.whenReady().then(() => {
     check(); setInterval(check, 3 * 3600e3);
   } catch (e) {}
 });
+app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => app.quit());
 
 // ---- desktop API used by the page (same shape as before) ----
@@ -69,3 +77,10 @@ h('win.hide', () => win && win.hide());
 h('win.show', () => win && win.show());
 h('win.setOptions', (o) => { if (!win || !o) return; if (o.minWidth && o.minHeight) win.setMinimumSize(o.minWidth, o.minHeight); if (o.backgroundColor) win.setBackgroundColor(o.backgroundColor); });
 h('app.version', () => app.getVersion());
+h('stt', async (o) => {
+  if (!o || !/^https:\/\//.test(o.server || '')) return { ok: false, error: 'no-server' };
+  let id = '';
+  try { id = fs.readFileSync(path.join(os.homedir(), 'ArtDesk', 'install_id.txt'), 'utf8').trim(); } catch (e) {}
+  const r = await fetch(o.server + '/stt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, audio: o.audio, lang: o.lang, prompt: o.prompt }) });
+  try { return await r.json(); } catch (e) { return { ok: false, error: 'http ' + r.status }; }
+});
