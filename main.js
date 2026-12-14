@@ -37,7 +37,16 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
   createWindow();
-  try { const { autoUpdater } = require('electron-updater'); autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch (e) {}
+  try {
+    // Updates: download quietly in the background, install silently when ArtDesk is closed,
+    // so the next time the person opens ArtDesk it is already the new version.
+    const { autoUpdater } = require('electron-updater');
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('update-downloaded', (i) => { if (win) win.webContents.send('upd', 'Завантажено нову версію ArtDesk ' + i.version + '. Вона встановиться сама, коли наступного разу закриєш і відкриєш ArtDesk.'); });
+    const check = () => autoUpdater.checkForUpdates().catch(() => {});
+    check(); setInterval(check, 3 * 3600e3);
+  } catch (e) {}
 });
 app.on('window-all-closed', () => app.quit());
 
