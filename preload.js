@@ -1,5 +1,5 @@
 // Gives the page the same "desktop" API it had inside Claude, backed by this program.
-const { ipcRenderer } = require('electron');
+const { ipcRenderer, webUtils } = require('electron');
 const call = (n) => (...a) => ipcRenderer.invoke(n, ...a);
 const desktop = {
   fs: { exists: call('fs.exists'), readFile: call('fs.readFile'), writeFile: call('fs.writeFile'), mkdir: call('fs.mkdir'), rename: call('fs.rename'), readdir: call('fs.readdir'), stat: call('fs.stat') },
@@ -8,7 +8,7 @@ const desktop = {
   os: { homedir: call('os.homedir') },
   permissions: { state: async () => 'granted', request: async () => ({ 'full-access': 'granted' }), manage: async () => {} },
   window: { hide: call('win.hide'), show: call('win.show'), setOptions: call('win.setOptions') },
-  app: { dock: { setIcon: async () => {} }, version: call('app.version'), icon: call('app.icon'), thumb: call('thumb'), folderPics: call('folder.pics'), onUpdate: (cb) => ipcRenderer.on('upd', (_e, t) => cb(t)) },
+  app: { dock: { setIcon: async () => {} }, version: call('app.version'), icon: call('app.icon'), pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch (e) { return f && f.path || ''; } }, thumb: call('thumb'), folderPics: call('folder.pics'), onUpdate: (cb) => ipcRenderer.on('upd', (_e, t) => cb(t)) },
 };
 
 // ---- voice: record a short phrase, send it to the ArtDesk server, get text back ----
