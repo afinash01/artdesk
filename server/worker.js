@@ -64,7 +64,14 @@ export default {
           if (pend && pend.ref !== id && now - pend.ts < CLAIM_WINDOW_MS) {
             let cur = pend.ref, hops = 0, cyc = false;
             while (cur && hops++ < 60) { if (cur === id) { cyc = true; break; } cur = (await node(env, cur))?.parent; }
-            if (!cyc) await env.DB.prepare("UPDATE nodes SET parent=?, claimed=1 WHERE id=?").bind(pend.ref, id).run();
+            const ph = await node(env, pend.ref);
+            if (!cyc && ph && ph.label && !ph.pinged && ph.parent) {
+              // named invite («Іменне запрошення»): the new install takes the invite's name and place in the tree
+              await env.DB.prepare("UPDATE nodes SET parent=?, label=COALESCE(label,?), clicks=COALESCE(clicks,0)+COALESCE(?,0), claimed=1 WHERE id=?").bind(ph.parent, ph.label, ph.clicks || 0, id).run();
+              await env.DB.prepare("UPDATE nodes SET parent=? WHERE parent=?").bind(id, ph.id).run();
+              await env.DB.prepare("DELETE FROM nodes WHERE id=?").bind(ph.id).run();
+            } else if (!cyc) await env.DB.prepare("UPDATE nodes SET parent=?, claimed=1 WHERE id=?").bind(pend.ref, id).run();
+            await env.DB.prepare("DELETE FROM pending WHERE k=?").bind(pk).run();
           }
         }
         return json({ ok: true });
