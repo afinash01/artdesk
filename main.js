@@ -87,8 +87,43 @@ h('stt', async (o) => {
 
 // ---- real program icons and picture thumbnails (for the page) ----
 const ICONS = new Map();
+// Windows: ask Windows itself for the icon (resolves .lnk/.url targets and icon locations), many at once
+let icoQ = [], icoT = null;
+const PS_ICONS = `param($list,$out)
+Add-Type -AssemblyName System.Drawing
+$sh = New-Object -ComObject WScript.Shell
+$i = 0
+foreach ($p in Get-Content -LiteralPath $list -Encoding UTF8) {
+  $dst = Join-Path $out ("$i.png"); $i++
+  try {
+    $src = $p; $idx = 0
+    if ($p -match '\\.lnk$') { $l = $sh.CreateShortcut($p); $loc = [Environment]::ExpandEnvironmentVariables($l.IconLocation); if ($loc -match '^(.*),(-?\\d+)$' -and $matches[1] -and (Test-Path -LiteralPath $matches[1])) { $src = $matches[1]; $idx = [int]$matches[2] } elseif ($l.TargetPath -and (Test-Path -LiteralPath $l.TargetPath)) { $src = $l.TargetPath } }
+    elseif ($p -match '\\.url$') { $m = Select-String -LiteralPath $p -Pattern '^IconFile=(.+)$' | Select-Object -First 1; if ($m) { $f = [Environment]::ExpandEnvironmentVariables($m.Matches[0].Groups[1].Value.Trim()); if (Test-Path -LiteralPath $f) { $src = $f } } }
+    $ico = $null
+    if ($src -match '\\.ico$') { $ico = New-Object System.Drawing.Icon($src, 48, 48) } else { $ico = [System.Drawing.Icon]::ExtractAssociatedIcon($src) }
+    if ($ico) { $bmp = $ico.ToBitmap(); $bmp.Save($dst, [System.Drawing.Imaging.ImageFormat]::Png) }
+  } catch {}
+}`;
+const flushIcons = async () => {
+  const batch = icoQ; icoQ = []; icoT = null;
+  const dir = path.join(os.tmpdir(), 'artdesk-icons-' + Date.now());
+  const done = (vals) => batch.forEach((b, i) => b.res(vals[i] || ''));
+  try {
+    await P.mkdir(dir, { recursive: true });
+    const ps1 = path.join(dir, 'icons.ps1'), list = path.join(dir, 'list.txt');
+    await P.writeFile(ps1, '\ufeff' + PS_ICONS, 'utf8');
+    await P.writeFile(list, '\ufeff' + batch.map((b) => b.p).join('\r\n'), 'utf8');
+    await new Promise((r) => exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${ps1}" "${list}" "${dir}"`, { timeout: 60000, windowsHide: true }, () => r()));
+    const vals = [];
+    for (let i = 0; i < batch.length; i++) { try { const img = nativeImage.createFromPath(path.join(dir, i + '.png')); vals.push(img.isEmpty() ? '' : img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL()); } catch (e) { vals.push(''); } }
+    done(vals);
+  } catch (e) { done([]); }
+  P.rm(dir, { recursive: true, force: true }).catch(() => {});
+};
+const winIcon = (p) => new Promise((res) => { icoQ.push({ p, res }); if (!icoT) icoT = setTimeout(flushIcons, 150); });
 h('app.icon', async (p) => {
   if (ICONS.has(p)) return ICONS.get(p);
+  if (process.platform === 'win32') { const u = await winIcon(p); if (u) { ICONS.set(p, u); return u; } }
   let out = '';
   try {
     let t = p, icoFile = '';

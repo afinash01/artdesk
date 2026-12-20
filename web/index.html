@@ -194,7 +194,8 @@ select.in{appearance:auto}
 .ed{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .ed input[type=color]{width:38px;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:3px;flex:none}
 .toast{position:absolute;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px #0008;transition:transform .25s;font-weight:500;z-index:9;max-width:90%}
-.toast.on{transform:translate(-50%,0)}
+.toast{opacity:0;visibility:hidden}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .micb{position:absolute;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--blue);color:#06142a;display:grid;place-items:center;box-shadow:0 10px 30px #0009;z-index:3}
 .micb.on{background:var(--red);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #f0506e33}}
@@ -203,6 +204,7 @@ select.in{appearance:auto}
 .langt{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.langt button{padding:6px 9px;font-size:12px;font-weight:700;color:var(--mut)}.langt button.on{background:var(--blue);color:#06142a}
 @media(max-width:1100px){.g-start{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}nav{display:none}.money{grid-template-columns:1fr}.r-cl{grid-template-columns:40px minmax(0,1fr) 90px}.r-cl .h,.r-pay .h{display:none}.r-pay{grid-template-columns:minmax(0,1fr) 90px 90px}.search input{width:160px}}
+@media(max-height:900px){nav .it{padding:6px 10px;font-size:14px}nav .logo{margin-bottom:6px}nav .qa button{padding-top:8px;padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="app">
@@ -426,7 +428,7 @@ const drawStart=()=>{const d=new Date();const h=d.getHours();
  const R=(S.recent||[]).slice(0,6);
  $('cont').innerHTML=R.length?R.map(l=>`<div class="li"><span class="ext" data-thumb="${esc(l.path)}">${esc(extOf(l.path).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(l.label)}</div><div class="mut">${esc(dd(l.at.slice(0,10)))} о ${new Date(l.at).toTimeString().slice(0,5)}</div></div><button class="btn b-blue sm" data-path="${esc(l.path)}">Відкрити</button><button class="x-del" title="Показати в папці" data-showin="${esc(l.path)}">↗</button></div>`).join(''):'<div class="empty">Тут з\'являться файли, які ти відкриваєш через ArtDesk.</div>';
  const pa=S.apps.filter(a=>a.pin);$('pinApps').innerHTML=pa.length?pa.map(a=>`<button class="app-b" data-app="${a.id}">${badge(a,grpColor(a.group))}${esc(a.name)}</button>`).join(''):`<div class="empty" style="grid-column:1/-1">${S.apps.length?'Познач потрібні щодня програми зірочкою. <button data-go="apps">Програми</button>':'Тут будуть твої програми. <button data-act="scanApps">Знайти на комп\'ютері</button>'}</div>`;
- const pf=S.folders.filter(f=>f.pin);$('pinFolds').innerHTML=pf.length?'<div class="fgrid sm">'+pf.map(f=>folderCard(f,false)).join('')+'</div>':`<div class="empty">Додай папки своїх проєктів. <button data-act="addFolder">+ Додати папку</button></div>`;
+ const pf0=S.folders.filter(f=>f.pin),pf=(pf0.length?pf0:S.folders).slice(0,8);$('pinFolds').innerHTML=pf.length?'<div class="fgrid sm">'+pf.map(f=>folderCard(f,false)).join('')+'</div>'+(pf0.length?'':`<div class="mut" style="font-size:12px;margin-top:8px">Познач зірочкою ☆ головні папки в розділі <button data-go="files" style="color:var(--blue)">Файли</button>, і тут будуть лише вони.</div>`):`<div class="empty">Додай папки своїх проєктів. <button data-act="addFolder">+ Додати папку</button></div>`;
  drawMineStart();const loose=S.folders.length+S.apps.length;
  $('orgCard').innerHTML=`<h2><span style="color:var(--vio)">✦</span> Упорядкування</h2><div class="mut" style="font-size:13px;margin-bottom:12px">${loose?`Програм в ArtDesk: ${S.apps.length}, папок: ${S.folders.length}. Файли й ярлики лишаються на своїх місцях.`:'ArtDesk ще порожній. Почни з пошуку програм і додай папки проєктів. На комп\'ютері нічого не переміститься.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-line sm" data-act="scanAppsGo">Знайти програми</button><button class="btn b-line sm" data-act="addFolder">+ Папка</button><button class="btn b-vio sm" data-act="claude">Упорядкувати</button></div>`;
  const open=S.orders.filter(o=>!isDone(o));const nx=open.filter(o=>o.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
@@ -634,7 +636,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.6.0';
+const APP_V='1.6.1';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));
