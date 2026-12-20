@@ -427,7 +427,9 @@ const dueTag=o=>{if(isDone(o))return `<span class="due" style="color:var(--green
  if(n<=1)return `<span class="due" style="color:var(--red);background:#f0506e22">${n==0?'сьогодні':'завтра'}</span>`;
  return `<span class="due" style="color:${n<=7?'var(--yel)':'var(--mut)'};background:${n<=7?'#f5c0461f':'var(--line)'}">до ${dd(o.due)}</span>`};
 const stTag=id=>{const s=stage(id);return `<span class="tg" style="color:${esc(s.color)};background:${esc(s.color)}22">${esc(s.name)}</span>`};
-const badge=(a,c)=>`<span class="badge" data-ico="${esc(a.path)}" style="background:${esc(c)}26;color:${esc(c)}">${esc(initials(a.name))}</span>`;
+let ICO={};try{ICO=JSON.parse(localStorage.getItem('artdesk-icons')||'{}')}catch(e){}
+const badge=(a,c)=>ICO[a.path]?`<span class="badge ico" data-ico="${esc(a.path)}" data-h="1"><img src="${ICO[a.path]}" alt=""></span>`:`<span class="badge" data-ico="${esc(a.path)}" style="background:${esc(c)}26;color:${esc(c)}">${esc(initials(a.name))}</span>`;
+let icoSave=null;const icoRemember=(p,u)=>{if(ICO[p]==u)return;ICO[p]=u;clearTimeout(icoSave);icoSave=setTimeout(()=>{try{const keep={};for(const a of S.apps)if(ICO[a.path])keep[a.path]=ICO[a.path];localStorage.setItem('artdesk-icons',JSON.stringify(keep))}catch(e){}},800)};
 const initials=n=>{const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).replace(/^./,c=>c.toUpperCase())||'?'};
 const grpColor=id=>(S.groups.find(g=>g.id==id)||{color:'#8b94a7'}).color;
 const drawStart=()=>{const d=new Date();const h=d.getHours();
@@ -516,7 +518,7 @@ const folderCard=(f,full)=>`<div class="fcard" style="--fc:${esc(f.color||'#4c9b
 /* real icons and picture previews, filled in after each render */
 const IMGX=/\.(png|jpe?g|webp|gif|kra|psd|ai|clip|tiff?|bmp)$/i;let hydT=null;
 const hydrate=()=>{if(!D?.app?.icon)return;
- document.querySelectorAll('[data-ico]:not([data-h])').forEach(el=>{el.dataset.h=1;const p=el.dataset.ico;if(!p)return;D.app.icon(p).then(u=>{if(u){el.innerHTML=`<img src="${u}" alt="">`;el.classList.add('ico')}}).catch(()=>{})});
+ document.querySelectorAll('[data-ico]:not([data-h])').forEach(el=>{el.dataset.h=1;const p=el.dataset.ico;if(!p)return;D.app.icon(p).then(u=>{if(u){el.innerHTML=`<img src="${u}" alt="">`;el.classList.add('ico');icoRemember(p,u)}}).catch(()=>{})});
  document.querySelectorAll('[data-fpics]:not([data-h])').forEach(el=>{el.dataset.h=1;const n=+el.dataset.n||4;D.app.folderPics(el.dataset.fpics,n).then(async L=>{const U=(await Promise.all(L.map(f=>D.app.thumb(f,n>1?160:240).catch(()=>'')))).filter(Boolean);if(!U.length)return;el.classList.toggle('one',U.length==1||n==1);el.innerHTML=U.slice(0,n==1?1:4).map(u=>`<img src="${u}" alt="">`).join('')+(U.length==3&&n>1?'<div style="background:var(--card)"></div>':'')}).catch(()=>{})});
  document.querySelectorAll('[data-thumb]:not([data-h])').forEach(el=>{el.dataset.h=1;const p=el.dataset.thumb;if(!IMGX.test(p))return;D.app.thumb(p,80).then(u=>{if(u){el.innerHTML=`<img src="${u}" alt="">`;el.classList.add('th')}}).catch(()=>{})})};
 new MutationObserver(()=>{clearTimeout(hydT);hydT=setTimeout(hydrate,60)}).observe(document.body,{childList:true,subtree:true});
@@ -646,7 +648,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.7.0';
+const APP_V='1.7.1';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));
@@ -995,6 +997,7 @@ initDict();
  try{const pv=localStorage.getItem('artdesk-ver');if(pv&&pv!=APP_V)setTimeout(()=>toast('ArtDesk оновлено до версії '+APP_V),1200);localStorage.setItem('artdesk-ver',APP_V)}catch(e){}
  $('appVer').textContent='Версія '+APP_V;
  D?.app?.onUpdate?.(t=>toast(t));
+ D?.app?.iconCache?.().then(o=>{let n=0;for(const k in o)if(o[k]&&!ICO[k]){ICO[k]=o[k];n++}if(n){try{localStorage.setItem('artdesk-icons',JSON.stringify(ICO))}catch(e){}renderAll()}}).catch(()=>{});
  D?.app?.onHotkey?.(k=>{if(k=='search')openSearch('');else if(k=='mic'&&!dictOn)ACT.mic()});
  if(D?.fs){D.app.dock.setIcon(drawIcon()).catch(()=>{});D.window.setOptions({width:1320,height:840,minWidth:900,minHeight:600,backgroundColor:'#161a22'}).catch(()=>{});
   let st='prompt';try{st=await D.permissions.state('full-access')}catch(e){}

@@ -1,7 +1,7 @@
 {
   "name": "artdesk",
   "productName": "ArtDesk",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "ArtDesk — робочий стіл художника",
   "main": "main.js",
   "author": "ArtDesk",

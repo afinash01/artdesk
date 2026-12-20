@@ -89,6 +89,12 @@ h('stt', async (o) => {
 
 // ---- real program icons and picture thumbnails (for the page) ----
 const ICONS = new Map();
+// icons are remembered on disk so they show instantly on the next start
+const ICON_FILE = () => path.join(os.homedir(), 'ArtDesk', 'icons-cache.json');
+try { const j = JSON.parse(fs.readFileSync(ICON_FILE(), 'utf8')); for (const k in j) if (j[k]) ICONS.set(k, j[k]); } catch (e) {}
+let icoSaveT = null;
+const saveIcons = () => { clearTimeout(icoSaveT); icoSaveT = setTimeout(() => { try { const o = {}; for (const [k, v] of ICONS) if (v) o[k] = v; fs.writeFileSync(ICON_FILE(), JSON.stringify(o)); } catch (e) {} }, 1500); };
+h('app.iconCache', () => { const o = {}; for (const [k, v] of ICONS) if (v) o[k] = v; return o; });
 // Windows: ask Windows itself for the icon (resolves .lnk/.url targets and icon locations), many at once
 let icoQ = [], icoT = null;
 const PS_ICONS = `param($list,$out)
@@ -138,11 +144,11 @@ h('app.icon', async (p0) => {
   if (/\.lnk$/i.test(p)) { try { const l = shell.readShortcutLink(p); tgt = l.icon && fs.existsSync(l.icon) ? l.icon : (l.target || ''); } catch (e) { iconLog('readShortcutLink failed ' + p + ' ' + e.message); } }
   if (process.platform === 'win32') {
     for (const c of [tgt && fs.existsSync(tgt) ? tgt : '', p].filter(Boolean)) {
-      const u = await winIcon(c); iconLog('ps ' + sig(u) + ' ' + c);
-      if (u) { ICONS.set(p0, u); return u; }
+      const u = await winIcon(c); if (!u) iconLog('ps none ' + c);
+      if (u) { ICONS.set(p0, u); saveIcons(); return u; }
     }
   }
-  if (tgt && fs.existsSync(tgt)) { try { const img = await app.getFileIcon(tgt, { size: 'large' }); if (!img.isEmpty()) { const u = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL(); iconLog('gfi-target ' + sig(u) + ' ' + tgt); ICONS.set(p0, u); return u; } } catch (e) {} }
+  if (tgt && fs.existsSync(tgt)) { try { const img = await app.getFileIcon(tgt, { size: 'large' }); if (!img.isEmpty()) { const u = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL(); ICONS.set(p0, u); saveIcons(); return u; } } catch (e) {} }
   iconLog('fallback exists=' + (cands.length > 0) + ' ' + p0);
   let out = '';
   try {
@@ -153,7 +159,7 @@ h('app.icon', async (p0) => {
     if (!img || img.isEmpty()) img = await app.getFileIcon(t, { size: 'large' });
     if (img && !img.isEmpty()) out = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL();
   } catch (e) {}
-  ICONS.set(p0, out); return out;
+  ICONS.set(p0, out); if (out) saveIcons(); return out;
 });
 const THUMBS = new Map();
 h('thumb', async (p, size) => {
