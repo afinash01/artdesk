@@ -71,6 +71,8 @@ h('fs.stat', async (p) => { const s = await P.stat(p); return { isDirectory: s.i
 h('exec', (cmd, o) => new Promise((res) => exec(cmd, { timeout: (o && o.timeout) || 30000, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => res({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, stdout: String(stdout || ''), stderr: String(stderr || (err && !stdout ? err.message : '') || '') }))));
 h('shell.openPath', async (p) => { const r = await shell.openPath(p); if (r) throw new Error(r); });
 h('shell.showItemInFolder', (p) => shell.showItemInFolder(p));
+// only ever to the Recycle Bin, never a permanent delete; files only
+h('shell.trashItem', async (p) => { const st = await P.stat(p); if (!st.isFile()) throw new Error('not a file'); await shell.trashItem(p); });
 h('shell.openExternal', (u) => shell.openExternal(u));
 h('os.homedir', () => os.homedir());
 h('win.hide', () => win && win.hide());
