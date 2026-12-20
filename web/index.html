@@ -35,14 +35,14 @@ nav .it em.r{color:var(--red);background:#f0506e22}
 .q1{background:var(--blue);color:#06142a}.q2{background:#3ecf8e1f;color:var(--green)}.q3{background:#f5c0461f;color:var(--yel)}
 .main{display:flex;flex-direction:column;min-height:0;position:relative;overflow:clip}
 header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:64px}
-header h1{font-size:22px;margin:0;font-weight:600;white-space:nowrap}
-header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+header h1{font-size:22px;margin:0;font-weight:600;white-space:nowrap;flex:none}
+header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 header .pill,header .claude{white-space:nowrap;flex:none}
 @media(min-width:821px){header{flex-wrap:nowrap}}
 .sub{color:var(--mut);font-size:13px}
 .sp{flex:1}
-.search{position:relative}
-.search input{border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 12px 8px 34px;color:var(--ink);width:210px;font:inherit}
+.search{position:relative;flex:none}
+.search input{border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 12px 8px 34px;color:var(--ink);width:250px;font:inherit}
 .search .ic{position:absolute;left:10px;top:9px;color:var(--mut)}
 .sres{position:absolute;top:42px;right:0;width:360px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #000a;padding:6px;z-index:8;max-height:420px;overflow:auto}
 .sres button{display:flex;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:6px;align-items:center}
@@ -154,6 +154,30 @@ select.in{appearance:auto}
 .li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .li .t{flex:1;overflow:hidden}
 .li .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge img{width:28px;height:28px;object-fit:contain}
+.badge.ico{background:transparent!important}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.fgrid.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fcard{position:relative;background:var(--pan);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.fcard:hover{border-color:var(--fc,var(--blue));transform:translateY(-1px)}
+.fcard>button{padding:0;border-radius:0}
+.fcard .pv{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;height:120px;background:linear-gradient(135deg,color-mix(in srgb,var(--fc) 22%,#161a22),#161a22);border-bottom:3px solid var(--fc,var(--blue))}
+.fgrid.sm .fcard .pv{height:84px}
+.fcard .pv.one{grid-template-columns:1fr;grid-template-rows:1fr}
+.fcard .pv img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.fcard .pv .big{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;color:var(--fc)}
+.fcard .pv .big .ic{width:46px;height:46px;stroke-width:1.4}
+.fcard .ft{display:flex;align-items:center;gap:6px;padding:9px 10px}
+.fcard .ft .n{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .ft .mut{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .ft .t{flex:1;min-width:0}
+.fcard .acts{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.fcard:hover .acts{opacity:1}
+.fcard .acts button{width:26px;height:26px;border-radius:7px;background:#161a22cc;color:var(--ink);font-size:13px}
+.fcard .acts button.on{opacity:1;color:var(--yel)}
+.fcard .star{position:absolute;top:6px;left:8px;color:var(--yel);font-size:13px;text-shadow:0 1px 3px #000}
+.ext.th{padding:0;width:38px;height:38px;border-radius:7px;overflow:hidden;background:var(--line)}
+.ext.th img{width:100%;height:100%;object-fit:cover;display:block}
 .ext{font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;background:var(--line);color:var(--mut);min-width:38px;text-align:center;flex:none}
 .step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .step b{color:var(--vio)}
@@ -199,7 +223,7 @@ select.in{appearance:auto}
  <header>
   <h1 id="ttl">Старт</h1><span class="sub" id="sub"></span>
   <div class="sp"></div>
-  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Пошук: програма, папка, файл, дата (Ctrl+K)" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
+  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Пошук: програма, файл, дата" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
   <button class="pill bad" id="savePill" data-act="saveInfo"><i></i>Не збережено</button>
   <button class="pill" data-act="share" style="color:var(--blue);border-color:#4c9bff55"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Поділитися</button>
   <button class="claude" data-act="claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Упорядкувати</button>
@@ -391,7 +415,7 @@ const dueTag=o=>{if(isDone(o))return `<span class="due" style="color:var(--green
  if(n<=1)return `<span class="due" style="color:var(--red);background:#f0506e22">${n==0?'сьогодні':'завтра'}</span>`;
  return `<span class="due" style="color:${n<=7?'var(--yel)':'var(--mut)'};background:${n<=7?'#f5c0461f':'var(--line)'}">до ${dd(o.due)}</span>`};
 const stTag=id=>{const s=stage(id);return `<span class="tg" style="color:${esc(s.color)};background:${esc(s.color)}22">${esc(s.name)}</span>`};
-const badge=(a,c)=>`<span class="badge" style="background:${esc(c)}26;color:${esc(c)}">${esc(initials(a.name))}</span>`;
+const badge=(a,c)=>`<span class="badge" data-ico="${esc(a.path)}" style="background:${esc(c)}26;color:${esc(c)}">${esc(initials(a.name))}</span>`;
 const initials=n=>{const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).replace(/^./,c=>c.toUpperCase())||'?'};
 const grpColor=id=>(S.groups.find(g=>g.id==id)||{color:'#8b94a7'}).color;
 const drawStart=()=>{const d=new Date();const h=d.getHours();
@@ -400,9 +424,9 @@ const drawStart=()=>{const d=new Date();const h=d.getHours();
  $('hiSub').textContent=lastDay?.tomorrow?`Наступний крок, записаний минулого разу: «${lastDay.tomorrow}».`:'Програми, проєкти й файли в одному місці.';
  $('hiStats').innerHTML=`<div><b style="color:var(--vio)">${S.apps.length}</b><span>програм</span></div><div><b style="color:var(--yel)">${S.folders.length}</b><span>папок і проєктів</span></div><div><b style="color:${FS?'var(--green)':'var(--red)'}">${FS?'✓':'!'}</b><span>${FS?'усе збережено':'не збережено на диск'}</span></div>`;
  const R=(S.recent||[]).slice(0,6);
- $('cont').innerHTML=R.length?R.map(l=>`<div class="li"><span class="ext">${esc(extOf(l.path).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(l.label)}</div><div class="mut">${esc(dd(l.at.slice(0,10)))} о ${new Date(l.at).toTimeString().slice(0,5)}</div></div><button class="btn b-blue sm" data-path="${esc(l.path)}">Відкрити</button><button class="x-del" title="Показати в папці" data-showin="${esc(l.path)}">↗</button></div>`).join(''):'<div class="empty">Тут з\'являться файли, які ти відкриваєш через ArtDesk.</div>';
+ $('cont').innerHTML=R.length?R.map(l=>`<div class="li"><span class="ext" data-thumb="${esc(l.path)}">${esc(extOf(l.path).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(l.label)}</div><div class="mut">${esc(dd(l.at.slice(0,10)))} о ${new Date(l.at).toTimeString().slice(0,5)}</div></div><button class="btn b-blue sm" data-path="${esc(l.path)}">Відкрити</button><button class="x-del" title="Показати в папці" data-showin="${esc(l.path)}">↗</button></div>`).join(''):'<div class="empty">Тут з\'являться файли, які ти відкриваєш через ArtDesk.</div>';
  const pa=S.apps.filter(a=>a.pin);$('pinApps').innerHTML=pa.length?pa.map(a=>`<button class="app-b" data-app="${a.id}">${badge(a,grpColor(a.group))}${esc(a.name)}</button>`).join(''):`<div class="empty" style="grid-column:1/-1">${S.apps.length?'Познач потрібні щодня програми зірочкою. <button data-go="apps">Програми</button>':'Тут будуть твої програми. <button data-act="scanApps">Знайти на комп\'ютері</button>'}</div>`;
- const pf=S.folders.filter(f=>f.pin);$('pinFolds').innerHTML=pf.length?pf.map(f=>`<button class="fold" data-folder="${f.id}">${FOLDER_IC.replace('class="ic"',`class="ic" style="color:${esc(f.color||'#4c9bff')}"`)}<span class="t">${esc(f.name)}</span></button>`).join(''):`<div class="empty">Додай папки своїх проєктів. <button data-act="addFolder">+ Додати папку</button></div>`;
+ const pf=S.folders.filter(f=>f.pin);$('pinFolds').innerHTML=pf.length?'<div class="fgrid sm">'+pf.map(f=>folderCard(f,false)).join('')+'</div>':`<div class="empty">Додай папки своїх проєктів. <button data-act="addFolder">+ Додати папку</button></div>`;
  drawMineStart();const loose=S.folders.length+S.apps.length;
  $('orgCard').innerHTML=`<h2><span style="color:var(--vio)">✦</span> Упорядкування</h2><div class="mut" style="font-size:13px;margin-bottom:12px">${loose?`Програм в ArtDesk: ${S.apps.length}, папок: ${S.folders.length}. Файли й ярлики лишаються на своїх місцях.`:'ArtDesk ще порожній. Почни з пошуку програм і додай папки проєктів. На комп\'ютері нічого не переміститься.'}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-line sm" data-act="scanAppsGo">Знайти програми</button><button class="btn b-line sm" data-act="addFolder">+ Папка</button><button class="btn b-vio sm" data-act="claude">Упорядкувати</button></div>`;
  const open=S.orders.filter(o=>!isDone(o));const nx=open.filter(o=>o.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
@@ -475,13 +499,22 @@ ACT.newClient=()=>clientPanel();
 ACT.newClientInline=()=>{const back={...panelCtx,o:readOrder()};clientPanel(null,back)};
 
 /* ---------- files ---------- */
-const drawFiles=()=>{$('foldList').innerHTML=S.folders.length?S.folders.map(f=>`<div class="li"><span style="color:${esc(f.color||'#4c9bff')}">${FOLDER_IC}</span><button class="t" style="text-align:left" data-folder="${f.id}"><div class="n">${esc(f.name)}</div><div class="mut">${esc(f.path)}</div></button><button class="x-del" data-pinf="${f.id}" title="На Старті" style="color:${f.pin?'var(--yel)':''}">${f.pin?'★':'☆'}</button><button class="x-del" data-delf="${f.id}" title="Прибрати зі списку (папка лишиться на місці)">✕</button></div>`).join(''):'<div class="empty">Ще немає папок. <button data-act="addFolder">+ Додати папку</button></div>';
+const shortPath=p=>{const h=HOME&&String(p).toLowerCase().startsWith(HOME.toLowerCase())?'~'+String(p).slice(HOME.length):String(p);const a=h.split(/[\\/]/).filter(Boolean);return a.length>3?'…\\'+a.slice(-3).join('\\'):h};
+const folderCard=(f,full)=>`<div class="fcard" style="--fc:${esc(f.color||'#4c9bff')}"><button data-folder="${f.id}" style="display:block;width:100%;text-align:left"><div class="pv" data-fpics="${esc(f.path)}" data-n="${full?4:1}"><div class="big">${FOLDER_IC}</div></div><div class="ft"><div class="t"><div class="n">${esc(f.name)}</div>${full?`<div class="mut" title="${esc(f.path)}">${esc(shortPath(f.path))}</div>`:''}</div></div></button>${f.pin&&full?'<span class="star">★</span>':''}${full?`<div class="acts"><button data-pinf="${f.id}" title="На Старті" class="${f.pin?'on':''}">${f.pin?'★':'☆'}</button><button data-delf="${f.id}" title="Прибрати зі списку (папка лишиться на місці)">✕</button></div>`:''}</div>`;
+/* real icons and picture previews, filled in after each render */
+const IMGX=/\.(png|jpe?g|webp|gif|kra|psd|ai|clip|tiff?|bmp)$/i;let hydT=null;
+const hydrate=()=>{if(!D?.app?.icon)return;
+ document.querySelectorAll('[data-ico]:not([data-h])').forEach(el=>{el.dataset.h=1;const p=el.dataset.ico;if(!p)return;D.app.icon(p).then(u=>{if(u){el.innerHTML=`<img src="${u}" alt="">`;el.classList.add('ico')}}).catch(()=>{})});
+ document.querySelectorAll('[data-fpics]:not([data-h])').forEach(el=>{el.dataset.h=1;const n=+el.dataset.n||4;D.app.folderPics(el.dataset.fpics,n).then(async L=>{const U=(await Promise.all(L.map(f=>D.app.thumb(f,n>1?160:240).catch(()=>'')))).filter(Boolean);if(!U.length)return;el.classList.toggle('one',U.length==1||n==1);el.innerHTML=U.slice(0,n==1?1:4).map(u=>`<img src="${u}" alt="">`).join('')+(U.length==3&&n>1?'<div style="background:var(--card)"></div>':'')}).catch(()=>{})});
+ document.querySelectorAll('[data-thumb]:not([data-h])').forEach(el=>{el.dataset.h=1;const p=el.dataset.thumb;if(!IMGX.test(p))return;D.app.thumb(p,80).then(u=>{if(u){el.innerHTML=`<img src="${u}" alt="">`;el.classList.add('th')}}).catch(()=>{})})};
+new MutationObserver(()=>{clearTimeout(hydT);hydT=setTimeout(hydrate,60)}).observe(document.body,{childList:true,subtree:true});
+const drawFiles=()=>{$('foldList').innerHTML=S.folders.length?'<div class="fgrid">'+S.folders.map(f=>folderCard(f,true)).join('')+'</div>':'<div class="empty">Ще немає папок. <button data-act="addFolder">+ Додати папку</button></div>';
  $('tree').innerHTML=S.tree.split('\n').filter(l=>l.trim()).map(l=>`<div class="fl" style="--d:${Math.floor(l.match(/^ */)[0].length/2)}">▸ ${esc(l.trim())}</div>`).join('')+`<p class="mut">Порожній шаблон. Його можна змінити: <button style="color:var(--blue)" data-act="editTree">редагувати</button>. Папки створюються лише після кнопки.</p>`};
 const folderPanel=async id=>{const f=S.folders.find(x=>x.id==id);if(!f)return;
  open(esc(f.name),[['Вміст','<div class="mut">Завантажую…</div>']],`<button class="btn b-line left" data-act="editFolder">Перейменувати</button><button class="btn b-line" data-path="${esc(f.path)}">Відкрити в Провіднику</button>`);panelCtx={kind:'folder',f};
  if(!FS){$('pB').innerHTML='<div class="mut">Вміст папки видно лише у встановленій програмі.</div>';return}
  try{const E=(await D.fs.readdir(f.path)).filter(e=>!e.name.startsWith('.')&&!/^desktop\.ini$/i.test(e.name)).sort((a,b)=>(b.isDirectory-a.isDirectory)||a.name.localeCompare(b.name,'uk'));
-  $('pB').innerHTML=`<div class="crumbs">${esc(f.path)}</div>`+(E.length?E.slice(0,400).map(e=>{const p=join(f.path,e.name);return `<div class="li"><span class="ext">${e.isDirectory?'ПАПКА':esc(extOf(e.name).toUpperCase())}</span><div class="t"><div>${esc(e.name)}</div></div><button class="btn b-line sm" data-path="${esc(p)}">Відкрити</button></div>`}).join('')+(E.length>400?`<div class="mut">…і ще ${E.length-400}</div>`:''):'<div class="mut">Порожня папка.</div>')}
+  $('pB').innerHTML=`<div class="crumbs">${esc(f.path)}</div>`+(E.length?E.slice(0,400).map(e=>{const p=join(f.path,e.name);return `<div class="li"><span class="ext"${e.isDirectory?'':` data-thumb="${esc(p)}"`}>${e.isDirectory?'ПАПКА':esc(extOf(e.name).toUpperCase())}</span><div class="t"><div>${esc(e.name)}</div></div><button class="btn b-line sm" data-path="${esc(p)}">Відкрити</button></div>`}).join('')+(E.length>400?`<div class="mut">…і ще ${E.length-400}</div>`:''):'<div class="mut">Порожня папка.</div>')}
  catch(e){$('pB').innerHTML=`<div class="card warn"><div class="t">Папку не знайдено</div><div class="mut">${esc(e.message)}</div></div>`}};
 ACT.editFolder=()=>{const f=panelCtx.f;open('Папка',[['Назва',`<div class="lbl">Як показувати</div><input class="in" id="fName" value="${esc(f.name)}"><div class="lbl">Колір</div><div class="ed"><input type="color" id="fColor" value="${esc(f.color||'#4c9bff')}"></div><div class="lbl">Шлях</div><div class="mut">${esc(f.path)}</div>`]],`<button class="btn b-blue" data-act="saveFolder">✓ Зберегти</button>`);panelCtx={kind:'folderEdit',f}};
 ACT.saveFolder=()=>{const f=panelCtx.f;f.name=$('fName').value.trim()||f.name;f.color=$('fColor').value;markDirty();close();renderAll()};
@@ -568,7 +601,7 @@ ACT.minePick=()=>{if(!needFS())return;pick({dirs:true,title:'Папка «Для
 /* ---------- recent ---------- */
 const ARTX=/\.(kra|psd|psb|ai|eps|clip|procreate|sai2?|mdp|fla|xd|fig|indd|aep|png|jpe?g|webp|gif|tiff?|svg|pdf|mkv|mp4|mov)$/i;
 let recWin=null;
-const recRow=(path,label,at,lnk)=>`<div class="li"><span class="ext">${esc(extOf(label).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(label)}</div><div class="mut">${at?esc(dd(new Date(at).toISOString().slice(0,10)))+' о '+new Date(at).toTimeString().slice(0,5):''}</div></div><button class="btn b-blue sm" data-path="${esc(path)}">Відкрити</button>${lnk?'':`<button class="x-del" title="Показати в папці" data-showin="${esc(path)}">↗</button>`}</div>`;
+const recRow=(path,label,at,lnk)=>`<div class="li"><span class="ext"${lnk?'':` data-thumb="${esc(path)}"`}>${esc(extOf(label).toUpperCase()||'ПАПКА')}</span><div class="t"><div class="n">${esc(label)}</div><div class="mut">${at?esc(dd(new Date(at).toISOString().slice(0,10)))+' о '+new Date(at).toTimeString().slice(0,5):''}</div></div><button class="btn b-blue sm" data-path="${esc(path)}">Відкрити</button>${lnk?'':`<button class="x-del" title="Показати в папці" data-showin="${esc(path)}">↗</button>`}</div>`;
 const drawRecent=async()=>{const R=S.recent||[];$('recA').innerHTML=R.length?R.map(l=>recRow(l.path,l.label,l.at)).join(''):'<div class="empty">Тут зʼявляться файли, які ти відкриваєш через ArtDesk.</div>';
  if(!FS){$('recW').innerHTML='<div class="mut">Видно лише у встановленій програмі.</div>';return}
  if(!recWin){$('recW').innerHTML='<div class="mut">Шукаю…</div>';const dir=join(HOME,'AppData','Roaming','Microsoft','Windows','Recent');const out=[];try{const E=await D.fs.readdir(dir);for(const e of E){if(!e.isFile||!/\.lnk$/i.test(e.name))continue;const nm=e.name.replace(/\.lnk$/i,'');if(!ARTX.test(nm))continue;const f=join(dir,e.name);try{const st=await D.fs.stat(f);out.push({path:f,label:nm,t:st.mtimeMs})}catch(x){}}}catch(e){}recWin=out.sort((a,b)=>b.t-a.t).slice(0,60)}
@@ -601,7 +634,7 @@ i18nMO.observe(document.body,{subtree:true,childList:true,characterData:true,att
 const setLang=l=>{LANG=l;document.documentElement.lang=l=='en'?'en':'uk';i18nBusy=true;try{l=='en'?trNode(document.body):untrNode(document.body)}finally{i18nBusy=false}document.querySelectorAll('#langT button').forEach(b=>b.classList.toggle('on',b.dataset.lang==l))};
 
 /* ---------- referrals ---------- */
-const APP_V='1.5.0';
+const APP_V='1.6.0';
 const metaOf=n=>document.head.querySelector('meta[name="artdesk-'+n+'"]')?.content||'';
 const R={id:'',key:'',state:{}};
 const srv=()=>((S.ref?.url||metaOf('server')||'').trim().replace(/\/+$/,''));

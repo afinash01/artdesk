@@ -1,5 +1,5 @@
 // ArtDesk desktop shell: runs web/index.html as a normal Windows program.
-const { app, BrowserWindow, ipcMain, shell, protocol, net, Menu, globalShortcut, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, protocol, net, Menu, globalShortcut, session, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -83,4 +83,40 @@ h('stt', async (o) => {
   try { id = fs.readFileSync(path.join(os.homedir(), 'ArtDesk', 'install_id.txt'), 'utf8').trim(); } catch (e) {}
   const r = await fetch(o.server + '/stt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, audio: o.audio, lang: o.lang, prompt: o.prompt }) });
   try { return await r.json(); } catch (e) { return { ok: false, error: 'http ' + r.status }; }
+});
+
+// ---- real program icons and picture thumbnails (for the page) ----
+const ICONS = new Map();
+h('app.icon', async (p) => {
+  if (ICONS.has(p)) return ICONS.get(p);
+  let out = '';
+  try {
+    let t = p, icoFile = '';
+    if (/\.lnk$/i.test(p)) { try { const l = shell.readShortcutLink(p); if (l.icon && /\.ico$/i.test(l.icon) && fs.existsSync(l.icon)) icoFile = l.icon; else if (l.icon && fs.existsSync(l.icon)) t = l.icon; else if (l.target && fs.existsSync(l.target)) t = l.target; } catch (e) {} }
+    if (/\.url$/i.test(p)) { try { const m = fs.readFileSync(p, 'utf8').match(/^IconFile=(.+)$/mi); if (m && fs.existsSync(m[1].trim())) { const f = m[1].trim(); if (/\.ico$/i.test(f)) icoFile = f; else t = f; } } catch (e) {} }
+    let img = icoFile ? nativeImage.createFromPath(icoFile) : null;
+    if (!img || img.isEmpty()) img = await app.getFileIcon(t, { size: 'large' });
+    if (img && !img.isEmpty()) out = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL();
+  } catch (e) {}
+  ICONS.set(p, out); return out;
+});
+const THUMBS = new Map();
+h('thumb', async (p, size) => {
+  const k = p + '|' + (size || 160);
+  if (THUMBS.has(k)) return THUMBS.get(k);
+  let out = '';
+  try { const img = await nativeImage.createThumbnailFromPath(p, { width: size || 160, height: size || 160 }); if (!img.isEmpty()) out = img.toDataURL(); } catch (e) {
+    try { if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(p)) { const img = nativeImage.createFromPath(p); if (!img.isEmpty()) out = img.resize({ width: size || 160 }).toDataURL(); } } catch (e2) {}
+  }
+  if (THUMBS.size > 800) THUMBS.clear();
+  THUMBS.set(k, out); return out;
+});
+// newest pictures inside a folder (and its subfolders, 2 levels), for folder previews
+const PIC = /\.(png|jpe?g|webp|gif|kra|psd|ai|clip|tiff?|bmp)$/i;
+h('folder.pics', async (dir, n) => {
+  const out = [];
+  const walk = async (d, depth) => { let E; try { E = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of E) { const f = path.join(d, e.name); if (e.isFile() && PIC.test(e.name)) { try { out.push({ f, t: (await P.stat(f)).mtimeMs }); } catch (x) {} } else if (e.isDirectory() && depth < 2 && !e.name.startsWith('.')) await walk(f, depth + 1); if (out.length > 3000) return; } };
+  await walk(dir, 0);
+  return out.sort((a, b) => b.t - a.t).slice(0, n || 4).map((x) => x.f);
 });

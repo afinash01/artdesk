@@ -8,7 +8,7 @@ const desktop = {
   os: { homedir: call('os.homedir') },
   permissions: { state: async () => 'granted', request: async () => ({ 'full-access': 'granted' }), manage: async () => {} },
   window: { hide: call('win.hide'), show: call('win.show'), setOptions: call('win.setOptions') },
-  app: { dock: { setIcon: async () => {} }, version: call('app.version'), onUpdate: (cb) => ipcRenderer.on('upd', (_e, t) => cb(t)) },
+  app: { dock: { setIcon: async () => {} }, version: call('app.version'), icon: call('app.icon'), thumb: call('thumb'), folderPics: call('folder.pics'), onUpdate: (cb) => ipcRenderer.on('upd', (_e, t) => cb(t)) },
 };
 
 // ---- voice: record a short phrase, send it to the ArtDesk server, get text back ----
