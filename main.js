@@ -69,7 +69,7 @@ h('fs.rename', (a, b) => P.rename(a, b));
 h('fs.readdir', async (p) => (await P.readdir(p, { withFileTypes: true })).map((d) => ({ name: d.name, isDirectory: d.isDirectory(), isFile: d.isFile() })));
 h('fs.stat', async (p) => { const s = await P.stat(p); return { isDirectory: s.isDirectory(), isFile: s.isFile(), size: s.size, mtimeMs: s.mtimeMs }; });
 h('exec', (cmd, o) => new Promise((res) => exec(cmd, { timeout: (o && o.timeout) || 30000, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => res({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, stdout: String(stdout || ''), stderr: String(stderr || (err && !stdout ? err.message : '') || '') }))));
-h('shell.openPath', async (p) => { const r = await shell.openPath(p); if (r) throw new Error(r); });
+h('shell.openPath', async (p) => { if (!fs.existsSync(p)) { const a = altPaths(p).find((x) => fs.existsSync(x)); if (a) p = a; } const r = await shell.openPath(p); if (r) throw new Error(r); });
 h('shell.showItemInFolder', (p) => shell.showItemInFolder(p));
 // only ever to the Recycle Bin, never a permanent delete; files only
 h('shell.trashItem', async (p) => { const st = await P.stat(p); if (!st.isFile()) throw new Error('not a file'); await shell.trashItem(p); });
@@ -115,7 +115,7 @@ const flushIcons = async () => {
     const ps1 = path.join(dir, 'icons.ps1'), list = path.join(dir, 'list.txt');
     await P.writeFile(ps1, '\ufeff' + PS_ICONS, 'utf8');
     await P.writeFile(list, '\ufeff' + batch.map((b) => b.p).join('\r\n'), 'utf8');
-    await new Promise((r) => exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${ps1}" "${list}" "${dir}"`, { timeout: 60000, windowsHide: true }, () => r()));
+    await new Promise((r) => exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${ps1}" "${list}" "${dir}"`, { timeout: 60000, windowsHide: true }, (err, so, se) => { if (err || se) iconLog('ps-run ' + (err ? err.message : '') + ' ' + String(se || '').slice(0, 400).replace(/\s+/g, ' ')); r(); }));
     const vals = [];
     for (let i = 0; i < batch.length; i++) { try { const img = nativeImage.createFromPath(path.join(dir, i + '.png')); vals.push(img.isEmpty() ? '' : img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL()); } catch (e) { vals.push(''); } }
     done(vals);
@@ -123,9 +123,27 @@ const flushIcons = async () => {
   P.rm(dir, { recursive: true, force: true }).catch(() => {});
 };
 const winIcon = (p) => new Promise((res) => { icoQ.push({ p, res }); if (!icoT) icoT = setTimeout(flushIcons, 150); });
-h('app.icon', async (p) => {
-  if (ICONS.has(p)) return ICONS.get(p);
-  if (process.platform === 'win32') { const u = await winIcon(p); if (u) { ICONS.set(p, u); return u; } }
+// same item may live under OneDrive\Desktop or the plain Desktop (OneDrive backup on/off); try both
+const altPaths = (p) => { const H = os.homedir(), L = p.toLowerCase(), out = [p];
+  const roots = [path.join(H, 'OneDrive', 'Desktop'), path.join(H, 'OneDrive', 'Робочий стіл'), path.join(H, 'Desktop')];
+  for (const r of roots) if (L.startsWith(r.toLowerCase() + path.sep)) { const rest = p.slice(r.length); for (const r2 of roots) if (r2 !== r) out.push(r2 + rest); }
+  return out; };
+const iconLog = (line) => { try { fs.appendFileSync(path.join(os.homedir(), 'ArtDesk', 'icons-log.txt'), new Date().toISOString() + ' ' + line + '\n'); } catch (e) {} };
+const sig = (u) => u ? require('crypto').createHash('md5').update(u).digest('hex').slice(0, 8) + '/' + u.length : 'none';
+h('app.icon', async (p0) => {
+  if (ICONS.has(p0)) return ICONS.get(p0);
+  const cands = altPaths(p0).filter((x) => { try { return fs.existsSync(x); } catch (e) { return false; } });
+  const p = cands[0] || p0;
+  let tgt = '';
+  if (/\.lnk$/i.test(p)) { try { const l = shell.readShortcutLink(p); tgt = l.icon && fs.existsSync(l.icon) ? l.icon : (l.target || ''); } catch (e) { iconLog('readShortcutLink failed ' + p + ' ' + e.message); } }
+  if (process.platform === 'win32') {
+    for (const c of [tgt && fs.existsSync(tgt) ? tgt : '', p].filter(Boolean)) {
+      const u = await winIcon(c); iconLog('ps ' + sig(u) + ' ' + c);
+      if (u) { ICONS.set(p0, u); return u; }
+    }
+  }
+  if (tgt && fs.existsSync(tgt)) { try { const img = await app.getFileIcon(tgt, { size: 'large' }); if (!img.isEmpty()) { const u = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL(); iconLog('gfi-target ' + sig(u) + ' ' + tgt); ICONS.set(p0, u); return u; } } catch (e) {} }
+  iconLog('fallback exists=' + (cands.length > 0) + ' ' + p0);
   let out = '';
   try {
     let t = p, icoFile = '';
@@ -135,7 +153,7 @@ h('app.icon', async (p) => {
     if (!img || img.isEmpty()) img = await app.getFileIcon(t, { size: 'large' });
     if (img && !img.isEmpty()) out = img.resize({ width: 32, height: 32, quality: 'best' }).toDataURL();
   } catch (e) {}
-  ICONS.set(p, out); return out;
+  ICONS.set(p0, out); return out;
 });
 const THUMBS = new Map();
 h('thumb', async (p, size) => {
@@ -151,6 +169,7 @@ h('thumb', async (p, size) => {
 // newest pictures inside a folder (and its subfolders, 2 levels), for folder previews
 const PIC = /\.(png|jpe?g|webp|gif|kra|psd|ai|clip|tiff?|bmp)$/i;
 h('folder.pics', async (dir, n) => {
+  if (!fs.existsSync(dir)) dir = altPaths(dir).find((x) => fs.existsSync(x)) || dir;
   const out = [];
   const walk = async (d, depth) => { let E; try { E = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; }
     for (const e of E) { const f = path.join(d, e.name); if (e.isFile() && PIC.test(e.name)) { try { out.push({ f, t: (await P.stat(f)).mtimeMs }); } catch (x) {} } else if (e.isDirectory() && depth < 2 && !e.name.startsWith('.')) await walk(f, depth + 1); if (out.length > 3000) return; } };
